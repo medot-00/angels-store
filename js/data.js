@@ -11,8 +11,8 @@
 //   {op:'inc',   col, id, f:[[path,by]]} add to numeric fields, e.g. [['variants','20012345','qty'], -1]
 // col is 'settings' or 'rates' (single documents) or a collection name from COLLECTIONS.
 
-import { S, ctx, can, whoAmI, today, newId } from './core.js';
-import { toast, changed } from './ui.js';
+import { S, ctx, can, whoAmI, today, newId } from './core.js?v=20261224202106';
+import { toast, changed } from './ui.js?v=20261224202106';
 
 export const COLLECTIONS = ['products', 'productCosts', 'sales', 'stockMoves', 'expenses', 'rateHistory', 'members', 'activity', 'approvals'];
 const SINGLE = { settings: 'config/settings', rates: 'config/rates' };

@@ -2,12 +2,12 @@
 
 import { $, $$, I, S, U, ctx, esc, num, int, r2, today, newId, uniq, digits, fshort, ftime, dstr,
   st, can, whoAmI, money, P, variantsOf, totalQty, totalSold, unitCost, ordered, sizesOf, colorsOf,
-  findBarcode, newBarcode, genUsed, inventoryStats, altLine, CODES, CURRENCIES, baseCur, rates, rateReady, conv, cashRound, fmtCur } from '../core.js';
-import { ROUTES, ACT, H, SHEET, openSheet, closeSheet, refreshSheet, toast, ask, render } from '../ui.js';
-import { Data, logOp } from '../data.js';
-import { openLabels } from '../labels.js';
-import { openScanner } from '../scanner.js';
-import { openSold, undoQuick } from './sell.js';
+  findBarcode, newBarcode, genUsed, inventoryStats, altLine, CODES, CURRENCIES, baseCur, rates, rateReady, conv, cashRound, fmtCur } from '../core.js?v=20261224202106';
+import { ROUTES, ACT, H, SHEET, openSheet, closeSheet, refreshSheet, toast, ask, render } from '../ui.js?v=20261224202106';
+import { Data, logOp } from '../data.js?v=20261224202106';
+import { openLabels } from '../labels.js?v=20261224202106';
+import { openScanner } from '../scanner.js?v=20261224202106';
+import { openSold, undoQuick } from './sell.js?v=20261224202106';
 
 /* ---------- list ---------- */
 function filtered() {

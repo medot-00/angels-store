@@ -1,26 +1,26 @@
 // app.js — starts the app: picks local or cloud (Supabase) storage, signs in, listens for live data, wires events.
 
-import { $, S, U, ctx, CFG, IN_CLAUDE, need, dstr, can, isOwner, whoAmI } from './core.js';
-import { ROUTES, ACT, H, SHEET, note, route, changed, closeSheet, setTheme, isDark, themeIcon, syncChip } from './ui.js';
-import { Data, COLLECTIONS, TABLE } from './data.js';
-import { showLogin, showBlocked, showSetPassword } from './views/settings.js';
-import { autoRate } from './views/rates.js';
+import { $, S, U, ctx, CFG, IN_CLAUDE, need, dstr, can, isOwner, whoAmI } from './core.js?v=20261224202106';
+import { ROUTES, ACT, H, SHEET, note, route, changed, closeSheet, setTheme, isDark, themeIcon, syncChip } from './ui.js?v=20261224202106';
+import { Data, COLLECTIONS, TABLE } from './data.js?v=20261224202106';
+import { showLogin, showBlocked, showSetPassword } from './views/settings.js?v=20261224202106';
+import { autoRate } from './views/rates.js?v=20261224202106';
 // Each of these registers its screens and buttons when imported.
-import './views/home.js';
-import './views/items.js';
-import './views/sell.js';
-import './views/sales.js';
-import './views/costs.js';
-import './views/reports.js';
-import './views/count.js';
-import './views/settings.js';
-import './views/rates.js';
-import './views/staff.js';
-import './views/activity.js';
-import './views/approvals.js';
-import './labels.js';
-import './scanner.js';
-import './export.js';
+import './views/home.js?v=20261224202106';
+import './views/items.js?v=20261224202106';
+import './views/sell.js?v=20261224202106';
+import './views/sales.js?v=20261224202106';
+import './views/costs.js?v=20261224202106';
+import './views/reports.js?v=20261224202106';
+import './views/count.js?v=20261224202106';
+import './views/settings.js?v=20261224202106';
+import './views/rates.js?v=20261224202106';
+import './views/staff.js?v=20261224202106';
+import './views/activity.js?v=20261224202106';
+import './views/approvals.js?v=20261224202106';
+import './labels.js?v=20261224202106';
+import './scanner.js?v=20261224202106';
+import './export.js?v=20261224202106';
 
 let channel = null;
 

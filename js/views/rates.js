@@ -9,9 +9,9 @@
 // Every change is also kept in rateHistory. Each sale stores the rate it used, so old invoices never change.
 
 import { S, ctx, esc, num, r2, today, newId, dstr, fshort, ftime, rates, rateReady, conv,
-  fmtCur, cashRound, canSetRate, whoAmI } from '../core.js';
-import { ACT, H, openSheet, closeSheet, toast, changed } from '../ui.js';
-import { Data, logOp } from '../data.js';
+  fmtCur, cashRound, canSetRate, whoAmI } from '../core.js?v=20261224202106';
+import { ACT, H, openSheet, closeSheet, toast, changed } from '../ui.js?v=20261224202106';
+import { Data, logOp } from '../data.js?v=20261224202106';
 
 const SOURCES = [
   { name: 'Exchange Rate API', link: 'https://www.exchangerate-api.com', url: 'https://open.er-api.com/v6/latest/USD', read: j => j.result === 'success' && j.rates && j.rates.SYP },

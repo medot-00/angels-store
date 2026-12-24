@@ -70,6 +70,10 @@ Supabase Auth settings: Site URL `https://medot-00.github.io/angels-store/`, red
 `https://medot-00.github.io/angels-store/**`, Confirm email off, password at least 8. After the owner has made
 his account, turn off "Allow new users to sign up".
 
+## Publishing a change
+Run `python3 tools/stamp.py` before each push. It puts a new `?v=` mark on every file the page loads,
+so phones get the new code at once instead of a copy GitHub Pages lets them keep for up to 10 minutes.
+
 ## Third-party code
 In `vendor/`, all open source: supabase-js (MIT), barcode-detector / zxing-cpp, JsBarcode, qrcode-generator,
 jsPDF, JSZip.
