@@ -98,7 +98,9 @@ export function ratesCard() {
   return `<div class="card"><div class="row between"><h2 style="margin:0">سعر الدولار</h2><button class="btn ghost" data-act="rates">${canSetRate() ? 'تعديل' : 'التفاصيل'}</button></div>
   ${rateReady('SYP', R)
     ? `<div class="rates one"><div><span>الدولار الواحد</span><b>${fmtCur(R.SYP, 'SYP')}</b></div></div><p class="small ${rateFresh() ? 'muted' : 'warnc'}">${esc(updatedText())} · ${esc(sourceText())}</p>`
-    : `<p class="${failed ? 'warnc' : 'muted'}">${mode() === 'auto' ? (failed ? 'ما قدرنا نجيب السعر من الإنترنت. اضغط تعديل واختار يدوي.' : 'عم نجيب السعر من الإنترنت…') : 'حط سعر الدولار بالليرة لحتى تقدر تبيع وتقبض بالليرة.'}</p>`}
+    : canSetRate() && pendingSuggestion() ? `<p>المقترح اليوم: <b>${fmtCur(S.rates.suggested, 'SYP')}</b></p><button class="btn" data-act="rateConfirm">اعتمد هالسعر</button>`
+    : `<p class="${failed ? 'warnc' : 'muted'}">${!canSetRate() ? 'سعر الدولار مو محدد اليوم. المدير بيحطه.' : mode() === 'auto' ? (failed ? 'ما قدرنا نجيب السعر من الإنترنت. اضغط تعديل واختار يدوي.' : 'عم نجيب السعر من الإنترنت…') : 'حط سعر الدولار بالليرة لحتى تقدر تبيع وتقبض بالليرة.'}</p>`}
+  ${rateReady('SYP', R) && canSetRate() && pendingSuggestion() ? `<p class="small">المقترح اليوم ${fmtCur(S.rates.suggested, 'SYP')} · <button class="link" data-act="rateConfirm">اعتمده</button></p>` : ''}
   ${converter()}${credit()}</div>`;
 }
 

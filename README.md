@@ -7,6 +7,31 @@ scanning, selling, stocktake, costs, exchange rate, reports and staff permission
 - **Data and sign-in:** Supabase (PostgreSQL + Auth). Schema in `supabase/migrations/`.
 - **Connection test:** `check.html` reads one row to check a phone can reach the database.
 
+## Folders
+```
+index.html            the app (one page)
+config.js             store name + Supabase address and publishable key (no secrets)
+check.html, check.js  connection test page
+css/app.css           all styles, including the printed invoice
+js/core.js            shared helpers, permissions, money and currency rules
+js/data.js            the only code that reads and writes data (Supabase or this device)
+js/app.js             start-up, sign-in, live updates
+js/ui.js              screens, sheets, dialogs
+js/labels.js          QR / barcode labels (PDF)
+js/scanner.js         phone-camera scanning
+js/export.js          export to CSV / JSON / double-entry journal
+js/views/*.js         one file per screen (sell, items, sales, approvals, rates, reports...)
+supabase/migrations/  database schema, security rules, numbered in order
+docs/DATA.md          data dictionary: every table and export column
+vendor/               third-party libraries, kept here so the app needs no outside CDN
+assets/               logo and icons
+```
+
+## Moving to another program later
+Settings → "تصدير كل البيانات" downloads a ZIP with every table as CSV (products, variants, sales, sale lines,
+payments with the rate, stock moves, expenses, rates, approvals, activity), a chart of accounts and a
+double-entry journal in dollars, plus one JSON file with everything. Column meanings: `docs/DATA.md`.
+
 ## Currency
 Everything is kept in US dollars (prices, stock value, costs, reports). By Syrian law the customer pays in
 Syrian pounds, so at the till the dollar amount is shown in pounds at the day's confirmed rate, the money is

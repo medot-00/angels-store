@@ -17,7 +17,7 @@ export function toTables(all) {
     cost_history: [['product_id', 'product_name', 'from', 'cost', 'shipping']],
     variants: [['barcode', 'product_id', 'product_name', 'size', 'color', 'qty', 'sold']],
     sales: [['id', 'number', 'date', 'created_at', 'type', 'ref_sale_id', 'seller', 'created_by', 'payment_method', 'currency', 'subtotal', 'discount', 'total', 'variable_cost', 'voided',
-      'rate_syp', 'pay_currency', 'paid_usd', 'paid_syp', 'change_currency', 'change_amount', 'refund_currency', 'refund_amount', 'note']],
+      'rate_syp', 'pay_currency', 'paid_usd', 'paid_syp', 'change_currency', 'change_amount', 'refund_currency', 'refund_amount', 'note', 'total_syp', 'approval_id']],
     sale_items: [['sale_id', 'sale_number', 'date', 'type', 'line', 'product_id', 'barcode', 'name', 'size', 'color', 'category', 'qty', 'price', 'list_price', 'cost', 'returned_qty']],
     stock_moves: [['move_id', 'date', 'created_at', 'type', 'reason', 'by', 'product_id', 'barcode', 'name', 'size', 'color', 'change']],
     expenses: [['id', 'date', 'created_at', 'name', 'amount', 'kind', 'original_currency', 'original_amount', 'original_rate', 'by', 'note']],
@@ -34,7 +34,7 @@ export function toTables(all) {
     const r = x.rates || {}, pd = x.paid || {};
     t.sales.push([id, x.number, x.date, iso(x.createdAt), x.type, x.refSaleId || '', x.seller, x.createdBy || '', x.paymentMethod, x.currency || all.settings?.currency || 'USD', x.subtotal, x.discount, x.total, x.variableCost || 0, x.voided ? 1 : 0,
       r.SYP || '', x.payCurrency || '', pd.USD || '', pd.SYP || '', x.change ? x.change.currency : '', x.change ? x.change.amount : '',
-      x.refund ? x.refund.currency : '', x.refund ? x.refund.amount : '', x.note]);
+      x.refund ? x.refund.currency : '', x.refund ? x.refund.amount : '', x.note, x.totalSYP ?? '', x.approvalId || '']);
     (x.items || []).forEach((i, n) => t.sale_items.push([id, x.number, x.date, x.type, n, i.productId, i.barcode, i.name, i.size, i.color, i.category, i.qty, i.price, i.listPrice ?? '',
       i.cost != null ? i.cost : (costAt(i.productId, x.createdAt) ?? ''), (x.returnedQty || {})[n] || 0]));
   }
@@ -43,8 +43,58 @@ export function toTables(all) {
   for (const [id, e] of Object.entries(all.expenses || {})) { const o = e.original || {}; t.expenses.push([id, e.date, iso(e.createdAt), e.name, e.amount, e.kind, o.currency || '', o.amount || '', o.rate || '', e.by, e.note]); }
   for (const [id, h] of Object.entries(all.rateHistory || {})) t.rate_history.push([id, h.date, iso(h.createdAt), h.SYP, h.source || '', h.official || '', h.margin ?? '', h.by]);
   for (const [id, a] of Object.entries(all.activity || {})) t.activity.push([id, a.date, iso(a.createdAt), a.by, a.createdBy, a.action, a.text, a.ref]);
+
+  // money actually handed over, one row per currency, with the rate that sale used
+  t.payments = [['sale_id', 'sale_number', 'date', 'kind', 'currency', 'amount', 'syp_per_usd', 'usd_equivalent']];
+  for (const [id, x] of Object.entries(all.sales || {})) {
+    if (x.voided) continue;
+    const rate = +(x.rates || {}).SYP || 0, usd = (c, v) => (c === 'USD' ? v : rate ? r2(v / rate) : '');
+    for (const [c, v] of Object.entries(x.paid || {})) t.payments.push([id, x.number, x.date, 'received', c, v, rate || '', usd(c, v)]);
+    if (x.change && x.change.amount) t.payments.push([id, x.number, x.date, 'change_given', x.change.currency, -x.change.amount, rate || '', usd(x.change.currency, -x.change.amount)]);
+    if (x.refund && x.refund.amount) t.payments.push([id, x.number, x.date, 'refund', x.refund.currency, -x.refund.amount, rate || '', usd(x.refund.currency, -x.refund.amount)]);
+  }
+  // requests for the manager's yes (cancel, return, discount above the cap) and who decided
+  t.approvals = [['id', 'date', 'kind', 'sale_id', 'summary', 'status', 'requested_by', 'requested_at', 'decided_by', 'decided_at', 'used_by_sale']];
+  for (const [id, a] of Object.entries(all.approvals || {})) t.approvals.push([id, a.date, a.kind, a.saleId || '', a.summary, a.status, a.createdBy, iso(a.requestedAt), a.decidedBy || '', iso(a.decidedAt), a.usedBy || '']);
+
+  // A standard double-entry journal in dollars, for importing into an accounting program.
+  t.chart_of_accounts = [['code', 'name', 'type'], ...ACCOUNTS];
+  t.journal = [['entry_id', 'date', 'account_code', 'account_name', 'debit', 'credit', 'reference', 'memo']];
+  const name = Object.fromEntries(ACCOUNTS.map(a => [a[0], a[1]]));
+  const post = (eid, date, lines, ref, memo) => { for (const [acc, dr, cr] of lines) if (r2(dr) || r2(cr)) t.journal.push([eid, date, acc, name[acc], r2(dr) || '', r2(cr) || '', ref, memo]); };
+  for (const [id, x] of Object.entries(all.sales || {})) {
+    if (x.voided) continue;
+    const cost = r2((x.items || []).reduce((a, i) => a + i.qty * (i.cost != null ? +i.cost : (costAt(i.productId, x.createdAt) || 0)), 0));
+    if (x.type === 'return') {
+      post(id, x.date, [['4200', x.total, 0], ['1010', 0, x.total]], x.number, 'مرتجع');
+      if (cost) post(id, x.date, [['1200', cost, 0], ['5000', 0, cost]], x.number, 'رجوع البضاعة للمخزون');
+    } else {
+      post(id, x.date, [['1010', x.total, 0], ['4100', x.discount || 0, 0], ['4000', 0, r2(x.total + (x.discount || 0))]], x.number, 'بيع');
+      if (cost) post(id, x.date, [['5000', cost, 0], ['1200', 0, cost]], x.number, 'تكلفة البضاعة المباعة');
+      if (x.variableCost) post(id + '-v', x.date, [['6100', x.variableCost, 0], ['1010', 0, x.variableCost]], x.number, 'تكاليف بيع متغيرة');
+    }
+  }
+  for (const [id, e] of Object.entries(all.expenses || {})) post(id, e.date, [['6000', e.amount, 0], ['1010', 0, e.amount]], id, e.name || 'مصروف');
+  for (const [id, m] of Object.entries(all.stockMoves || {})) {
+    if (m.type !== 'receive' && m.type !== 'opening') continue;
+    const value = r2((m.lines || []).reduce((a, l) => a + (+l.change || 0) * (costAt(l.productId, m.createdAt) || 0), 0));
+    if (value) post(id, m.date, [['1200', value, 0], [m.type === 'opening' ? '3000' : '2000', 0, value]], id, m.type === 'opening' ? 'رصيد أول للمخزون' : 'استلام بضاعة');
+  }
   return t;
 }
+// The simple chart of accounts the journal uses. Amounts are in US dollars.
+export const ACCOUNTS = [
+  ['1010', 'Cash (Syrian pounds, valued in USD)', 'asset'],
+  ['1200', 'Inventory', 'asset'],
+  ['2000', 'Accounts payable - suppliers', 'liability'],
+  ['3000', "Owner's equity", 'equity'],
+  ['4000', 'Sales', 'revenue'],
+  ['4100', 'Sales discounts', 'contra-revenue'],
+  ['4200', 'Sales returns', 'contra-revenue'],
+  ['5000', 'Cost of goods sold', 'expense'],
+  ['6000', 'Operating expenses', 'expense'],
+  ['6100', 'Variable selling costs', 'expense']
+];
 
 async function exportAll() {
   toast('عم نجهّز البيانات…');
