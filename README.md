@@ -7,6 +7,18 @@ scanning, selling, stocktake, costs, exchange rate, reports and staff permission
 - **Data and sign-in:** Supabase (PostgreSQL + Auth). Schema in `supabase/migrations/`.
 - **Connection test:** `check.html` reads one row to check a phone can reach the database.
 
+## How this was built
+I'm Mohammed ([@medot-00](https://github.com/medot-00)), a network security student. I run the Angels store and
+built this system for it with an AI coding assistant (Claude). I'm not a web developer, so the AI wrote most
+of the code, and I'm learning how each part works as we go.
+
+My part:
+- the requirements, from how the store really works (sizes and colours, pricing in dollars, selling in pounds);
+- the store rules: discount limit, locked invoices, manager approval for cancels and returns, what each
+  employee may see;
+- the security requirements and decisions (least privilege, server-side checks, no secrets in the repo);
+- testing on real phones, including from Syria, and checking the role tests.
+
 ## Folders
 ```
 index.html            the app (one page)
@@ -22,7 +34,10 @@ js/scanner.js         phone-camera scanning
 js/export.js          export to CSV / JSON / double-entry journal
 js/views/*.js         one file per screen (sell, items, sales, approvals, rates, reports...)
 supabase/migrations/  database schema, security rules, numbered in order
+supabase/tests/       role test for the security rules
+tools/stamp.py        version marks so phones load new code at once
 docs/DATA.md          data dictionary: every table and export column
+docs/SECURITY.md      threats, controls and test results
 vendor/               third-party libraries, kept here so the app needs no outside CDN
 assets/               logo and icons
 ```
@@ -40,21 +55,19 @@ The rate is suggested daily from open.er-api.com (backup: frankfurter) plus the 
 person with the "rates" permission confirms it.
 
 ## Security
-- Only the Supabase **publishable** key is in this repo (`config.js`). It is meant to be public.
-- Never commit a `service_role` / secret key or a `.env` file. If one is ever pushed by mistake, rotate it in
-  Supabase at once: deleting it from the code is not enough, because it stays in git history.
-- Every table has Row Level Security. Staff never receive costs, profit or other people's invoices unless
-  the owner switched that on for them.
-- Phones never write to tables directly: every change goes through `public.commit_ops`, which checks the
-  person's permissions op by op (no table has insert/update/delete policies).
-- A finished invoice is locked. Cancelling it or taking a return needs the manager ("void" / "returns"
-  permission); anyone else sends a request that the manager approves. Requests and decisions are written to
-  the activity log by the database itself.
-- Discounts: staff with the "discount" permission can give up to the cap set in settings (default 10%);
-  above that the manager approves that exact cart first. Returns only against an original invoice.
-- The owner's email is in the table `app_owner` (not readable from the app).
-- Content Security Policy in `index.html` limits scripts to this site and connections to Supabase and the
-  two rate sources.
+Short version here; the full write-up (threats, controls, test results) is in [`docs/SECURITY.md`](docs/SECURITY.md).
+
+| Area | What is done |
+|---|---|
+| Sign-in | Supabase Auth. Passwords stored as bcrypt hashes, never in plain text. Staff logins are made by the owner only. |
+| Least privilege | Each employee gets only the switches they need (see costs, see all invoices, discounts, returns, ...). |
+| Server-side checks | Row Level Security on every table. Phones cannot insert, update or delete rows; every change goes through one database function (`commit_ops`) that checks the signed-in person's permission for each change. |
+| Invoice integrity | A finished invoice is locked. Totals must add up from the lines. Cancelling or returning needs a manager. |
+| Separation of duties | Staff send requests; only an account with manager rights can approve them. |
+| Audit trail | Requests and decisions are written to the activity log by the database, so the app cannot skip them. |
+| Secrets | Only the public (publishable) key is in this repo. No secret keys, no `.env`, no real store data. |
+| Browser | Content Security Policy allows scripts only from this site and connections only to Supabase and two rate sources. |
+| Testing | `supabase/tests/role_test.sql`: about 60 checks as owner, manager, seller and anonymous; all passed (24 Dec 2026). |
 
 ## Staff accounts
 Simple for now: a username and a password.
