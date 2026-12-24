@@ -11,8 +11,8 @@
 //   {op:'inc',   col, id, f:[[path,by]]} add to numeric fields, e.g. [['variants','20012345','qty'], -1]
 // col is 'settings' or 'rates' (single documents) or a collection name from COLLECTIONS.
 
-import { S, ctx, can, whoAmI, today, newId } from './core.js?v=20261224202106';
-import { toast, changed } from './ui.js?v=20261224202106';
+import { S, ctx, can, whoAmI, today, newId } from './core.js?v=20261224202612';
+import { toast, changed } from './ui.js?v=20261224202612';
 
 export const COLLECTIONS = ['products', 'productCosts', 'sales', 'stockMoves', 'expenses', 'rateHistory', 'members', 'activity', 'approvals'];
 const SINGLE = { settings: 'config/settings', rates: 'config/rates' };
@@ -53,7 +53,12 @@ function applyLocal(o) {
 // What the database answers when it refuses something, in words the shop understands.
 export function dbError(e) {
   const m = String((e && (e.message || e.details)) || e || '');
-  if (/denied|42501|not_member|row-level/i.test(m)) return 'ما عندك صلاحية لهالعملية';
+  if (/discount above cap/i.test(m)) return 'الخصم أكبر من المسموح. ابعت طلب للمدير.';
+  if (/return needs an original invoice/i.test(m)) return 'المرتجع لازم يكون على فاتورة أصلية مو ملغاية.';
+  if (/more than was sold/i.test(m)) return 'الكمية أكتر من اللي انباع بهالفاتورة.';
+  if (/bad_total|bad_sale|bad_return/i.test(m)) return 'أرقام الفاتورة مو مزبوطة. جرّب كمان مرة.';
+  if (/not_member/i.test(m)) return 'حسابك موقوف أو مو مضاف للمحل.';
+  if (/denied|42501|row-level/i.test(m)) return 'ما عندك صلاحية لهالعملية';
   if (/Failed to fetch|NetworkError|network/i.test(m)) return 'ما في إنترنت. جرّب كمان مرة.';
   return 'تعذّر الحفظ: ' + m;
 }
