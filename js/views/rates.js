@@ -72,7 +72,7 @@ export function confirmRate() {
   const ops = [{ op: 'merge', col: 'rates', data: { SYP, updatedAt: now, by: ctx.me.name } },
     { op: 'set', col: 'rateHistory', id: newId(), data: { date: today(), createdAt: now, SYP, official: S.rates.official || null, margin: num(S.rates.margin), source: 'auto', by: ctx.me.name, createdBy: whoAmI() } },
     logOp('rate', `اعتمد سعر الدولار ${fmtCur(SYP, 'SYP')}${old ? ' (كان ' + fmtCur(old, 'SYP') + ')' : ''}`)];
-  Data.commit(ops); toast('اعتمدت السعر');
+  Data.commit(ops); closeSheet(); toast('اعتمدت السعر');
 }
 export function rateBar() {
   if (canSetRate() && pendingSuggestion()) return `<button class="ratebar warn" data-act="rateConfirm"><span>المقترح اليوم: الدولار = ${esc(fmtCur(S.rates.suggested, 'SYP'))}</span><small>${rateReady('SYP') ? 'المعتمد هلق ' + esc(fmtCur(rates().SYP, 'SYP')) + ' · ' : ''}اضغط لتعتمده</small></button>`;
