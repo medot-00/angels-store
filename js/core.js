@@ -149,6 +149,13 @@ export const ctx = { me: { email: '', name: 'المدير', role: 'owner', perms
 
 export const st = () => { const s = Object.assign({}, DEFAULTS, S.settings); s.currency = toCode(s.currency); return s; };
 export const isOwner = () => ctx.me.role === 'owner';
+/* Staff sign in with a username the owner gives them. Behind the scenes it is the login "name@staff.angels.invalid"
+   (".invalid" is reserved, so no mail ever goes there). The owner signs in with his real email.
+   Later a real email can be added to a member (data.contactEmail) for email checks or two-step sign-in. */
+export const STAFF_DOMAIN = 'staff.angels.invalid';
+export const USERNAME_RE = /^[a-z0-9][a-z0-9._-]{2,19}$/;
+export const loginEmail = v => { v = String(v || '').trim().toLowerCase(); return v.includes('@') ? v : v + '@' + STAFF_DOMAIN; };
+export const loginName = e => { e = String(e || ''); return e.endsWith('@' + STAFF_DOMAIN) ? e.slice(0, -STAFF_DOMAIN.length - 1) : e; };
 export const can = p => isOwner() || !!(ctx.me.perms || {})[p];
 export const whoAmI = () => ctx.me.email || 'owner';   // stored as createdBy on everything a person writes
 export const canSetRate = () => can('rates');

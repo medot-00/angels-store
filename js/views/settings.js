@@ -1,6 +1,6 @@
 // views/settings.js — shop settings, appearance, staff accounts, data; plus the sign-in screens.
 
-import { $, I, S, U, ctx, esc, int, num, uniq, st, can, isOwner, CODES, CURRENCIES } from '../core.js';
+import { $, I, S, U, ctx, esc, int, num, uniq, st, can, isOwner, CODES, CURRENCIES, loginEmail, loginName, USERNAME_RE } from '../core.js';
 import { ROUTES, ACT, H, toast, ask, render, setTheme, closeSheet } from '../ui.js';
 import { Data, logOp } from '../data.js';
 import { staffCard } from './staff.js';
@@ -41,7 +41,7 @@ ROUTES.settings = () => {
    <label>نوع الورق<select id="st_invoicePaper">${[['80mm', 'طابعة إيصالات 80 ملم'], ['58mm', 'طابعة إيصالات 58 ملم'], ['A4', 'ورق A4 عادي']].map(([k, l]) => `<option value="${k}" ${k === s.invoicePaper ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
    <p class="muted small">الفاتورة بتنطبع بالليرة السورية من زر "طباعة" بعد كل بيعة.</p>
    <button class="btn" data-act="savePaper">حفظ</button></div></div>` : ''}
-  ${ctx.mode === 'cloud' ? `<div class="card"><h2>الحساب</h2><p class="mono">${esc(ctx.me.email)}</p><p class="muted">${isOwner() ? 'مالك المحل' : 'موظف'}</p><button class="btn ghost" data-act="logout">${I.out}تسجيل خروج</button></div>` : ''}
+  ${ctx.mode === 'cloud' ? `<div class="card"><h2>الحساب</h2><p class="mono">${esc(loginName(ctx.me.email))}</p><p class="muted">${isOwner() ? 'مالك المحل' : 'موظف'}</p><button class="btn ghost" data-act="logout">${I.out}تسجيل خروج</button></div>` : ''}
   </div></section>`;
 };
 
@@ -50,14 +50,14 @@ ROUTES.settings = () => {
 const back = () => location.origin + location.pathname;
 export function showLogin(msg, info) {
   $('#tabbar').hidden = true; $('#sync').textContent = '';
-  $('#view').innerHTML = `<section class="login"><div class="card"><h1>تسجيل الدخول</h1><p class="muted">ادخل بإيميلك وكلمة السر. أول مرة؟ اكتب الإيميل اللي ضافك فيه المدير واضغط "أول مرة".</p>
-  <label>الإيميل<input id="lg_email" type="email" class="mono" autocomplete="username" maxlength="120"></label><label>كلمة السر<input id="lg_pass" type="password" autocomplete="current-password" maxlength="72"></label>
+  $('#view').innerHTML = `<section class="login"><div class="card"><h1>تسجيل الدخول</h1><p class="muted">الموظف: اكتب اسم المستخدم وكلمة السر اللي عطاك ياهن المدير.</p>
+  <label>اسم المستخدم <small class="muted">(المالك: إيميله)</small><input id="lg_email" type="text" class="mono" autocomplete="username" autocapitalize="none" spellcheck="false" dir="ltr" maxlength="120"></label><label>كلمة السر<input id="lg_pass" type="password" autocomplete="current-password" maxlength="72"></label>
   <p id="lg_err" class="danger">${esc(msg || '')}</p><p id="lg_info" class="okc">${esc(info || '')}</p><button class="btn big" data-act="login">دخول</button>
-  <div class="row wrap" style="justify-content:space-between"><button class="link" data-act="signupStart">أول مرة؟ اعمل كلمة سر</button><button class="link" data-act="resetPass">نسيت كلمة السر</button></div></div></section>`;
+  <div class="row wrap" style="justify-content:space-between"><button class="link" data-act="signupStart">صاحب المحل أول مرة؟</button><button class="link" data-act="resetPass">نسيت كلمة السر</button></div></div></section>`;
 }
 function showSignup() {
   const e = ($('#lg_email') || {}).value || '';
-  $('#view').innerHTML = `<section class="login"><div class="card"><h1>أول دخول</h1><p class="muted">اكتب نفس الإيميل اللي ضافك فيه المدير، واختار كلمة سر (8 أحرف أو أكتر). رح يوصلك إيميل تأكيد، اضغط الرابط اللي فيه وبعدين ادخل.</p>
+  $('#view').innerHTML = `<section class="login"><div class="card"><h1>حساب صاحب المحل</h1><p class="muted">للمالك بس: اكتب إيميلك واختار كلمة سر (8 أحرف أو أكتر). الموظفين ما بيعملوا حساب، المدير بيعملّهن ياه.</p>
   <label>الإيميل<input id="su_email" type="email" class="mono" autocomplete="username" maxlength="120" value="${esc(e)}"></label>
   <label>كلمة السر<input id="su_pass" type="password" autocomplete="new-password" minlength="8" maxlength="72"></label>
   <label>أعد كلمة السر<input id="su_pass2" type="password" autocomplete="new-password" minlength="8" maxlength="72"></label>
@@ -72,11 +72,11 @@ export function showSetPassword() {
 }
 export function showBlocked() {
   $('#tabbar').hidden = true;
-  $('#view').innerHTML = `<section class="login"><div class="card"><h1>الحساب مو مفعّل</h1><p>حسابك <span class="mono">${esc(ctx.me.email)}</span> مو مضاف لقائمة موظفين المحل، أو موقوف. اطلب من المدير يضيفك من الإعدادات.</p><button class="btn ghost" data-act="logout">${I.out}تسجيل خروج</button></div></section>`;
+  $('#view').innerHTML = `<section class="login"><div class="card"><h1>الحساب مو مفعّل</h1><p>حسابك <span class="mono">${esc(loginName(ctx.me.email))}</span> مو مضاف لقائمة موظفين المحل، أو موقوف. اطلب من المدير يفعّله من الإعدادات.</p><button class="btn ghost" data-act="logout">${I.out}تسجيل خروج</button></div></section>`;
 }
 const authError = x => {
   const m = String((x && (x.code || x.message)) || '');
-  if (/invalid_credentials|Invalid login/i.test(m)) return 'الإيميل أو كلمة السر غلط';
+  if (/invalid_credentials|Invalid login/i.test(m)) return 'اسم المستخدم أو كلمة السر غلط';
   if (/email_not_confirmed|not confirmed/i.test(m)) return 'لسا ما أكدت الإيميل. افتح الإيميل اللي وصلك واضغط الرابط.';
   if (/user_already_exists|already registered/i.test(m)) return 'في حساب بهالإيميل. ادخل، أو اضغط "نسيت كلمة السر".';
   if (/weak_password|Password should/i.test(m)) return 'كلمة السر ضعيفة. استعمل 8 أحرف أو أكتر.';
@@ -105,8 +105,10 @@ Object.assign(ACT, {
     Data.commit([{ op: 'merge', col: 'settings', data }, logOp('settings', 'عدّل إعدادات العملات')]); toast('انحفظ'); render();
   },
   login: async () => {
-    const e = $('#lg_email').value.trim().toLowerCase(), p = $('#lg_pass').value, err = $('#lg_err');
-    if (!okEmail(e) || !p) { err.textContent = 'اكتب الإيميل وكلمة السر'; return; }
+    const v = $('#lg_email').value.trim().toLowerCase(), p = $('#lg_pass').value, err = $('#lg_err');
+    if (!v || !p) { err.textContent = 'اكتب اسم المستخدم وكلمة السر'; return; }
+    if (!v.includes('@') && !USERNAME_RE.test(v)) { err.textContent = 'اسم المستخدم فيه أحرف إنكليزية صغيرة وأرقام بس'; return; }
+    const e = loginEmail(v);
     err.textContent = '';
     const { error } = await ctx.sb.auth.signInWithPassword({ email: e, password: p });
     if (error) err.textContent = authError(error);
@@ -120,11 +122,12 @@ Object.assign(ACT, {
     if (p !== $('#su_pass2').value) { err.textContent = 'كلمتين السر مو متل بعض'; return; }
     const { data, error } = await ctx.sb.auth.signUp({ email: e, password: p, options: { emailRedirectTo: back() } });
     if (error) { err.textContent = authError(error); return; }
-    if (!data.session) showLogin('', 'بعتنالك إيميل تأكيد على ' + e + '. اضغط الرابط اللي فيه، وبعدين ادخل من هون.');
+    if (!data.session) showLogin('', 'إذا وصلك إيميل تأكيد على ' + e + '، اضغط الرابط اللي فيه، وبعدين ادخل من هون.');
   },
   resetPass: async () => {
     const e = $('#lg_email').value.trim().toLowerCase(), err = $('#lg_err'), info = $('#lg_info');
-    if (!okEmail(e)) { err.textContent = 'اكتب إيميلك أول'; return; }
+    if (e && !e.includes('@')) { err.textContent = ''; info.textContent = 'اطلب من المدير يغيّرلك كلمة السر من صفحة الموظفين.'; return; }
+    if (!okEmail(e)) { err.textContent = 'الموظف: اطلب من المدير يغيّرلك كلمة السر. المالك: اكتب إيميلك أول.'; return; }
     const { error } = await ctx.sb.auth.resetPasswordForEmail(e, { redirectTo: back() });
     if (error) { err.textContent = authError(error); return; }
     err.textContent = ''; info.textContent = 'إذا في حساب بهالإيميل، بعتنالك رابط لتغيير كلمة السر.';

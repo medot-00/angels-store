@@ -57,8 +57,18 @@ person with the "rates" permission confirms it.
   two rate sources.
 
 ## Staff accounts
-The owner adds an employee (email + permissions) in Settings. The employee opens the site, taps
-"أول مرة؟ اعمل كلمة سر" with the same email, confirms the email, then signs in.
+Simple for now: a username and a password.
+- The owner signs in with his own email. The first time he taps "صاحب المحل أول مرة؟" and picks a password.
+- In Settings > الموظفين the owner adds an employee with a username (e.g. `sara`), a password and permissions.
+  Behind the scenes the login is `sara@staff.angels.invalid` (`.invalid` is reserved, so no mail goes there),
+  made by the database function `create_staff_login` (owner only, password stored as bcrypt).
+- The owner can change an employee's password (`set_staff_password`, signs them out), switch the account
+  off, or delete it (`remove_staff_login`).
+- Later: a member can get a real email (`contactEmail`) for email checks or two-step sign-in.
+
+Supabase Auth settings: Site URL `https://medot-00.github.io/angels-store/`, redirect
+`https://medot-00.github.io/angels-store/**`, Confirm email off, password at least 8. After the owner has made
+his account, turn off "Allow new users to sign up".
 
 ## Third-party code
 In `vendor/`, all open source: supabase-js (MIT), barcode-detector / zxing-cpp, JsBarcode, qrcode-generator,

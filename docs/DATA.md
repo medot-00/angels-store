@@ -19,7 +19,7 @@ every table; all writes go through `public.commit_ops` (see `supabase/migrations
 | `rate_history` | Each confirmed dollar rate | every active account |
 | `approvals` | A request for the manager's yes (cancel invoice, return, discount above the cap) | the manager, or the person who asked |
 | `activity` | Who did what, when (written by the app and, for approvals, by the database itself) | "activity" permission |
-| `members` | Staff accounts: email (id), name, permission switches, active | the owner (and each person their own row) |
+| `members` | Staff accounts: login (id, `username@staff.angels.invalid` for staff), username, name, permission switches, active, contactEmail (empty for now) | the owner (and each person their own row) |
 | `config` | Two rows: `settings` (shop settings) and `rates` (today's rate and suggestion) | every active account |
 | `app_owner` | The owner's email | nobody through the app |
 

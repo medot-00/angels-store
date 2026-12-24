@@ -65,7 +65,7 @@ create or replace function public.commit_ops(ops jsonb) returns void
 language plpgsql security definer set search_path = '' as $$
 declare
   o jsonb; op text; col text; doc_id text; d jsonb; me text := public.auth_email();
-  tbl text; existing jsonb; exists_row boolean; f jsonb; path text[]; by numeric; kind text;
+  tbl text; existing jsonb; exists_row boolean; f jsonb; path text[]; step numeric; kind text;
   allowed boolean; n int := 0;
 begin
   if me is null or not public.is_member() then
@@ -210,10 +210,10 @@ begin
     else -- inc
       for f in select * from jsonb_array_elements(coalesce(o->'f', '[]'::jsonb)) loop
         select array_agg(x) into path from jsonb_array_elements_text(f->0) x;
-        by := (f->>1)::numeric;
-        if by is null or abs(by) > 100000 then raise exception 'bad_inc %', n using errcode = '22023'; end if;
+        step := (f->>1)::numeric;
+        if step is null or abs(step) > 100000 then raise exception 'bad_inc %', n using errcode = '22023'; end if;
         execute format('update public.%I set data = jsonb_set(data, $2, to_jsonb(coalesce((data #>> $2)::numeric, 0) + $3), true),
-          updated_at = now() where id = $1', tbl) using doc_id, path, by;
+          updated_at = now() where id = $1', tbl) using doc_id, path, step;
       end loop;
     end if;
 
