@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src https://dmqiripxugieefpuaixx.supabase.co">
+<meta name="referrer" content="no-referrer">
+<title>Angels - تجربة الاتصال</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; margin: 0; padding: 24px; background: #faf7f8; color: #222; }
+  main { max-width: 420px; margin: 40px auto; background: #fff; border-radius: 16px; padding: 28px; box-shadow: 0 2px 12px rgba(0,0,0,.06); text-align: center; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: #777; margin: 0 0 24px; font-size: 14px; }
+  #status { font-size: 28px; font-weight: 700; margin: 12px 0; }
+  .ok { color: #1a7f37; } .err { color: #b42318; } .wait { color: #777; }
+  #details { color: #555; font-size: 15px; line-height: 1.8; }
+  button { margin-top: 20px; padding: 12px 24px; font-size: 16px; border: 0; border-radius: 10px; background: #222; color: #fff; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Angels</h1>
+  <p class="sub">تجربة الاتصال بقاعدة البيانات</p>
+  <div id="status" class="wait">عم يتصل...</div>
+  <div id="details"></div>
+  <button id="retry" type="button">جرّب مرة تانية</button>
+</main>
+<script src="check.js"></script>
+</body>
+</html>
