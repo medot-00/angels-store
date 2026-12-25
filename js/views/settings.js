@@ -1,10 +1,10 @@
 // views/settings.js — shop settings, appearance, staff accounts, data; plus the sign-in screens.
 
-import { $, I, S, U, ctx, esc, int, num, uniq, st, can, isOwner, CODES, CURRENCIES, loginEmail, loginName, USERNAME_RE } from '../core.js?v=20261224203109';
-import { ROUTES, ACT, H, toast, ask, render, setTheme, closeSheet } from '../ui.js?v=20261224203109';
-import { Data, logOp } from '../data.js?v=20261224203109';
-import { staffCard } from './staff.js?v=20261224203109';
-import { LABEL_SIZES } from '../labels.js?v=20261224203109';
+import { $, I, S, U, ctx, esc, int, num, uniq, st, can, isOwner, CODES, CURRENCIES, loginEmail, loginName, USERNAME_RE } from '../core.js?v=20261225110020';
+import { ROUTES, ACT, H, toast, ask, render, setTheme, closeSheet } from '../ui.js?v=20261225110020';
+import { Data, logOp } from '../data.js?v=20261225110020';
+import { staffCard } from './staff.js?v=20261225110020';
+import { LABEL_SIZES } from '../labels.js?v=20261225110020';
 
 const splitList = v => uniq(String(v || '').split(/[،,\n]/).map(x => x.trim()).filter(Boolean));
 
