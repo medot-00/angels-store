@@ -56,8 +56,12 @@ Deno.serve(async (req) => {
     const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 10000);
     const r = await fetch(API_URL, { headers: { 'X-API-Key': key, Authorization: `Bearer ${key}`, Accept: 'application/json' }, signal: ctrl.signal });
     clearTimeout(t);
+    // Log only the status and the shape of the reply (never the key), to fix the parsing if sp-today changes it.
+    const text = await r.text();
+    console.log('sp-today reply', r.status, text.slice(0, 300).replace(/[A-Za-z0-9_-]{32,}/g, '[long]'));
     if (!r.ok) return json({ error: 'source', status: r.status }, 502);
-    const usd = findUsd(await r.json());
+    let body: unknown; try { body = JSON.parse(text); } catch { return json({ error: 'source' }, 502); }
+    const usd = findUsd(body);
     const sell = toNew(usd?.sell), buy = toNew(usd?.buy);
     if (!sell || sell < 20 || sell > 1000) return json({ error: 'no_rate' }, 502);
     return json({ sell, buy: buy ?? null, source: 'الليرة اليوم', link: 'https://sp-today.com/', at: Date.now() });
