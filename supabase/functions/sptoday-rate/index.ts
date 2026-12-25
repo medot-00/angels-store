@@ -9,7 +9,9 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const ALLOWED_ORIGIN = 'https://mohammed-babo.github.io';
-const API_URL = Deno.env.get('SPTODAY_API_URL') || 'https://api-v2.sp-today.com/api/v1/rates/latest';
+// sp-today API v1 (their docs): GET /overview, key in the X-API-Key header, USD at data.rates[code=USD].cities.damascus.
+const API_URL = Deno.env.get('SPTODAY_API_URL') || 'https://api-v2.sp-today.com/api/v1/overview';
+const CITY = 'damascus';
 const cors = {
   'Access-Control-Allow-Origin': ALLOWED_ORIGIN,
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -19,7 +21,16 @@ const cors = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 
-// Look through the reply for the US dollar entry and its buy / sell numbers, whatever the exact layout.
+// The documented layout first: data.rates[] -> { code: 'USD', cities: { damascus: { buy, sell } } }.
+function documentedUsd(body: any): { buy?: number; sell?: number } | null {
+  const rates = body?.data?.rates;
+  if (!Array.isArray(rates)) return null;
+  const usd = rates.find((r: any) => String(r?.code || r?.symbol || '').toUpperCase() === 'USD');
+  const c = usd?.cities?.[CITY] || (usd?.cities && Object.values(usd.cities)[0]);
+  if (!c) return null;
+  return { buy: Number(c.buy) || undefined, sell: Number(c.sell) || undefined };
+}
+// Otherwise look through the reply for the US dollar entry and its buy / sell numbers, whatever the exact layout.
 function findUsd(node: unknown): { buy?: number; sell?: number } | null {
   if (Array.isArray(node)) { for (const x of node) { const r = findUsd(x); if (r) return r; } return null; }
   if (node && typeof node === 'object') {
@@ -54,14 +65,14 @@ Deno.serve(async (req) => {
 
   try {
     const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 10000);
-    const r = await fetch(API_URL, { headers: { 'X-API-Key': key, Authorization: `Bearer ${key}`, Accept: 'application/json' }, signal: ctrl.signal });
+    const r = await fetch(API_URL, { headers: { 'X-API-Key': key, Accept: 'application/json' }, signal: ctrl.signal });
     clearTimeout(t);
     // Log only the status and the shape of the reply (never the key), to fix the parsing if sp-today changes it.
     const text = await r.text();
     console.log('sp-today reply', r.status, text.slice(0, 300).replace(/[A-Za-z0-9_-]{32,}/g, '[long]'));
     if (!r.ok) return json({ error: 'source', status: r.status }, 502);
     let body: unknown; try { body = JSON.parse(text); } catch { return json({ error: 'source' }, 502); }
-    const usd = findUsd(body);
+    const usd = documentedUsd(body) || findUsd(body);
     const sell = toNew(usd?.sell), buy = toNew(usd?.buy);
     if (!sell || sell < 20 || sell > 1000) return json({ error: 'no_rate' }, 502);
     return json({ sell, buy: buy ?? null, source: 'الليرة اليوم', link: 'https://sp-today.com/', at: Date.now() });
