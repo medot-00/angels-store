@@ -1,12 +1,12 @@
 // views/sales.js — sales log by day, invoice details, returns and cancelling an invoice.
 
 import { $, $$, I, S, U, ctx, esc, int, r2, today, addDays, newId, fdate, ftime,
-  can, whoAmI, money, P, saleStats, payName, CODES, CURRENCIES, baseCur, rates, rateReady, conv, cashRound, fmtCur } from '../core.js?v=20261225131005';
-import { ROUTES, AFTER, ACT, H, SHEET, openSheet, closeSheet, toast, ask, render } from '../ui.js?v=20261225131005';
-import { Data, logOp } from '../data.js?v=20261225131005';
-import { openReceipt, receiptPay } from './sell.js?v=20261225131005';
-import { requestApproval } from './approvals.js?v=20261225131005';
-import { openScanner } from '../scanner.js?v=20261225131005';
+  can, whoAmI, money, P, saleStats, payName, CODES, CURRENCIES, baseCur, rates, rateReady, conv, cashRound, fmtCur } from '../core.js?v=20261225131153';
+import { ROUTES, AFTER, ACT, H, SHEET, openSheet, closeSheet, toast, ask, render } from '../ui.js?v=20261225131153';
+import { Data, logOp } from '../data.js?v=20261225131153';
+import { openReceipt, receiptPay } from './sell.js?v=20261225131153';
+import { requestApproval } from './approvals.js?v=20261225131153';
+import { openScanner } from '../scanner.js?v=20261225131153';
 
 const cache = {};   // invoices older than the live window, fetched on demand
 const getSale = id => S.sales[id] || cache[id];

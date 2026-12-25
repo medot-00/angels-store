@@ -1,13 +1,13 @@
 // views/items.js — the pieces: list, piece card (sizes × colours), add/edit form, receiving stock.
 
-import { $, $$, I, S, U, ctx, esc, num, int, r2, today, newId, uniq, digits, fshort, ftime, dstr,
-  st, can, whoAmI, money, P, variantsOf, totalQty, totalSold, unitCost, ordered, sizesOf, colorsOf,
-  findBarcode, newBarcode, genUsed, inventoryStats, altLine, CODES, CURRENCIES, baseCur, rates, rateReady, conv, cashRound, fmtCur } from '../core.js?v=20261225131005';
-import { ROUTES, ACT, H, SHEET, openSheet, closeSheet, refreshSheet, toast, ask, render } from '../ui.js?v=20261225131005';
-import { Data, logOp } from '../data.js?v=20261225131005';
-import { openLabels } from '../labels.js?v=20261225131005';
-import { openScanner } from '../scanner.js?v=20261225131005';
-import { openSold, undoQuick } from './sell.js?v=20261225131005';
+import { $, $$, I, S, U, ctx, esc, num, int, r2, today, newId, uniq, digits, fshort, ftime, dstr, st, can, whoAmI, money, P, variantsOf, totalQty, totalSold, unitCost, ordered, sizesOf, colorsOf, findBarcode, newBarcode, genUsed, inventoryStats, altLine, CODES, CURRENCIES, baseCur, rates, rateReady, conv, cashRound, fmtCur } from '../core.js?v=20261225131153';
+import { ROUTES, ACT, H, SHEET, openSheet, closeSheet, refreshSheet, toast, ask, render } from '../ui.js?v=20261225131153';
+import { Data, logOp } from '../data.js?v=20261225131153';
+import { openLabels } from '../labels.js?v=20261225131153';
+import { openScanner } from '../scanner.js?v=20261225131153';
+import { openSold, undoQuick } from './sell.js?v=20261225131153';
+// Shown next to every price typed in: the day's rate the lira figure uses.
+const rateNote = () => rateReady('SYP') ? ` · على سعر اليوم ${fmtCur(rates().SYP, 'SYP')}` : ' · سعر الدولار مو محدد اليوم';
 
 /* ---------- list ---------- */
 function filtered() {
@@ -146,7 +146,7 @@ function rebuildForm() {
 const formPrice = () => { if (!$('#pf_price')) return num(F.p.price); const v = num($('#pf_price').value), c = $('#pf_priceCur') ? $('#pf_priceCur').value : baseCur(); return c === baseCur() ? v : r2(conv(v, c, baseCur())); };
 function marginHint() {
   const eq = $('#pf_priceEq');
-  if (eq && $('#pf_priceCur')) { const c = $('#pf_priceCur').value, v = num($('#pf_price').value); eq.textContent = !v ? '' : c !== baseCur() ? (rateReady(c) ? '= ' + money(formPrice()) + ' (بينحفظ بالدولار)' : 'حط سعر الدولار أول') : (altLine(v) ? '= ' + altLine(v) : ''); }
+  if (eq && $('#pf_priceCur')) { const c = $('#pf_priceCur').value, v = num($('#pf_price').value); eq.textContent = !v ? '' : c !== baseCur() ? (rateReady(c) ? '= ' + money(formPrice()) + ' (بينحفظ بالدولار)' : 'حط سعر الدولار أول') : (altLine(v) ? '= ' + altLine(v) + rateNote() : ''); }
   const m = $('#pf_margin'); if (!m) return;
   const pr = formPrice(), c = num($('#pf_cost').value) + num($('#pf_shipping').value);
   m.textContent = pr && c ? `تكلفة القطعة ${money(c)} · ربحك ${money(pr - c)} (${Math.round((pr - c) / pr * 100)}% من سعر البيع)` : '';
@@ -225,7 +225,7 @@ function priceHtml() {
 }
 function priceEq() {
   const el = $('#np_eq'); if (!el) return; const amt = num($('#np_amt').value);
-  el.textContent = !amt ? '' : PR.cur !== baseCur() ? '= ' + money(conv(amt, PR.cur, baseCur())) : (altLine(amt) ? '= ' + altLine(amt) : '');
+  el.textContent = !amt ? '' : PR.cur !== baseCur() ? '= ' + money(conv(amt, PR.cur, baseCur())) : (altLine(amt) ? '= ' + altLine(amt) + rateNote() : '');
 }
 
 /* ---------- receive stock ---------- */
