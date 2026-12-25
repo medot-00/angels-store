@@ -8,7 +8,7 @@ scanning, selling, stocktake, costs, exchange rate, reports and staff permission
 - **Connection test:** `check.html` reads one row to check a phone can reach the database.
 
 ## How this was built
-I'm Mohammed ([@medot-00](https://github.com/medot-00)), a network security student. I run the Angels store and
+I'm Mohammed Tariq Babo ([@mohammed-babo](https://github.com/mohammed-babo)), a network security student. I run the Angels store and
 built this system for it with an AI coding assistant (Claude). I'm not a web developer, so the AI wrote most
 of the code, and I'm learning how each part works as we go.
 
@@ -79,8 +79,8 @@ Simple for now: a username and a password.
   off, or delete it (`remove_staff_login`).
 - Later: a member can get a real email (`contactEmail`) for email checks or two-step sign-in.
 
-Supabase Auth settings: Site URL `https://medot-00.github.io/angels-store/`, redirect
-`https://medot-00.github.io/angels-store/**`, Confirm email off, password at least 8. After the owner has made
+Supabase Auth settings: Site URL `https://mohammed-babo.github.io/angels-store/`, redirect
+`https://mohammed-babo.github.io/angels-store/**`, Confirm email off, password at least 8. After the owner has made
 his account, turn off "Allow new users to sign up".
 
 ## Publishing a change
