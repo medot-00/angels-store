@@ -3,9 +3,9 @@
 // Option: a linear Code 128 barcode (JsBarcode), for an old laser scanner. Both hold the same digits,
 // so old and new labels of the same piece scan the same. The PDF is built with jsPDF.
 
-import { $, $$, I, S, U, IN_CLAUDE, need, esc, int, today, uniq, st, money, P, variantsOf, totalQty } from './core.js?v=20261225115141';
-import { ACT, H, openSheet, toast, saveFile } from './ui.js?v=20261225115141';
-import { Data } from './data.js?v=20261225115141';
+import { $, $$, I, S, U, IN_CLAUDE, need, esc, int, today, uniq, st, money, P, variantsOf, totalQty, rates, rateReady, conv, cashRound, fmtCur, baseCur } from './core.js?v=20261225130904';
+import { ACT, H, openSheet, toast, saveFile } from './ui.js?v=20261225130904';
+import { Data } from './data.js?v=20261225130904';
 
 export const LABEL_SIZES = {
   '40x30': { w: 40, h: 30, title: 'ملصق 40×30 مم (طابعة ملصقات)' },
@@ -30,6 +30,7 @@ function sheetHtml() {
   <div class="sublabel">شكل الكود</div>
   <div class="chips">${Object.entries(LABEL_CODES).map(([k, v]) => `<button class="chip ${LB.code === k ? 'on' : ''}" data-act="labelCode" data-k="${k}">${esc(v)}</button>`).join('')}</div>
   <div id="lb_prev" style="margin:14px 0;display:grid;justify-items:center"></div>
+  ${rateReady('SYP') ? `<p class="muted small">السعر عالملصق بالليرة على سعر اليوم (الدولار = ${fmtCur(rates().SYP, 'SYP')}). إذا تغيّر السعر، الصندوق بيقبض عالسعر الجديد والملصق بيضل عالقديم.</p>` : '<p class="warnc small">سعر الدولار مو محدد اليوم، فما فينا نحط السعر بالليرة عالملصق. حطه أول.</p>'}
   <h3>عدد الملصقات لكل قطعة</h3>
   <div>${LB.list.map((x, i) => { const p = P(x.id), v = p.variants[x.barcode]; return `<div class="bcr"><span><b>${esc(p.name)}</b><br><small class="muted">${esc(v.size)} · ${esc(v.color)} · <span class="mono">${esc(x.barcode)}</span></small></span><span></span><input class="lc" data-i="${i}" inputmode="numeric" value="${x.copies}" aria-label="عدد الملصقات"></div>`; }).join('')}</div>
   <p class="muted" id="lb_tot">المجموع ${total()} ملصق</p>
@@ -84,7 +85,7 @@ async function drawQrLabel(it, L) {
   y += lh + H2 * 0.03;
   for (const line of name) { fitText(x, line, 700, ns, cx, y + ns, tw, 'center'); y += ns * 1.15; }
   fitText(x, `${it.size} · ${it.color}`, 500, rs, cx, y + rs, tw, 'center'); y += rs * 1.3;
-  x.direction = 'ltr'; fitText(x, money(it.price), 700, ps, cx, y + ps, tw, 'center'); y += ps * 1.25;
+  x.direction = 'ltr'; fitText(x, it.priceText, 700, ps, cx, y + ps, tw, 'center'); y += ps * 1.25;
   x.font = `600 ${ds}px ui-monospace,Menlo,Consolas,monospace`; x.textAlign = 'center'; x.fillText(it.barcode, cx, y + ds);
   return cv;
 }
@@ -100,7 +101,7 @@ async function drawLinearLabel(it, L) {
   y += lh + H2 * 0.015;
   const ns = H2 * 0.095; fitText(x, it.name, 700, ns, W / 2, y + ns, W - 2 * pd, 'center'); y += ns * 1.3;
   const rs = H2 * 0.1; fitText(x, `${it.size} · ${it.color}`, 500, rs, W - pd, y + rs, (W - 2 * pd) * 0.52, 'right');
-  x.direction = 'ltr'; fitText(x, money(it.price), 700, H2 * 0.115, pd, y + rs, (W - 2 * pd) * 0.46, 'left'); y += rs * 1.4;
+  x.direction = 'ltr'; fitText(x, it.priceText, 700, H2 * 0.115, pd, y + rs, (W - 2 * pd) * 0.46, 'left'); y += rs * 1.4;
   const bc = document.createElement('canvas');
   window.JsBarcode(bc, it.barcode, { format: 'CODE128', width: 1, height: 10, margin: 0, displayValue: false });
   const sc = Math.max(2, Math.min(8, Math.floor(W / (bc.width + 22)))), bw = bc.width * sc, dh = H2 * 0.075, bh = Math.max(H2 * 0.18, H2 - pd * 0.6 - dh * 1.25 - y);
@@ -109,7 +110,10 @@ async function drawLinearLabel(it, L) {
   x.font = `600 ${dh}px ui-monospace,Menlo,Consolas,monospace`; x.textAlign = 'center'; x.fillText(it.barcode, W / 2, H2 - pd * 0.55);
   return cv;
 }
-const labelData = x => { const p = P(x.id), v = p.variants[x.barcode]; return { name: p.name, size: v.size, color: v.color, price: p.price, barcode: x.barcode }; };
+// The label shows the price in Syrian pounds (selling is in pounds only), at the rate set today.
+// The till always charges at the rate of the moment, so an older label can differ from the till.
+const sypPrice = price => !rateReady('SYP') ? '' : fmtCur(cashRound(conv(price, baseCur(), 'SYP', rates()), 'SYP'), 'SYP');
+const labelData = x => { const p = P(x.id), v = p.variants[x.barcode]; return { name: p.name, size: v.size, color: v.color, priceText: sypPrice(p.price), barcode: x.barcode }; };
 async function drawPreview() {
   const box = $('#lb_prev'); if (!box || !LB) return;
   const it = LB.list.find(x => x.copies > 0) || LB.list[0]; box.innerHTML = '<p class="muted">جارِ تجهيز المعاينة…</p>';
@@ -124,6 +128,7 @@ export async function makePdf() {
   const L = LABEL_SIZES[LB.size], { jsPDF } = window.jspdf, items = [];
   for (const x of LB.list) for (let i = 0; i < x.copies; i++) items.push(x);
   if (!items.length) { toast('اختار عدد الملصقات'); return null; }
+  if (!rateReady('SYP')) { toast('حط سعر الدولار أول، لحتى يطلع السعر بالليرة عالملصق'); return null; }
   const cache = {}, img = async x => cache[x.barcode] || (cache[x.barcode] = (await drawLabel(labelData(x), L, LB.code)).toDataURL('image/png'));
   let doc;
   if (L.cols) {

@@ -3,9 +3,9 @@
 // {login} is "username@staff.angels.invalid" (see STAFF_DOMAIN in core.js); the owner makes it with public.create_staff_login.
 // The same switches are enforced by the database (supabase/migrations: RLS and public.commit_ops).
 
-import { $, $$, I, S, ctx, esc, uniq, isOwner, PERMS, PRESETS, presetOf, fshort, dstr, loginEmail, loginName, USERNAME_RE, STAFF_DOMAIN } from '../core.js?v=20261225115141';
-import { ACT, openSheet, closeSheet, toast, ask, render, route } from '../ui.js?v=20261225115141';
-import { Data, logOp } from '../data.js?v=20261225115141';
+import { $, $$, I, S, ctx, esc, uniq, isOwner, PERMS, PRESETS, presetOf, fshort, dstr, loginEmail, loginName, USERNAME_RE, STAFF_DOMAIN } from '../core.js?v=20261225130904';
+import { ACT, openSheet, closeSheet, toast, ask, render, route } from '../ui.js?v=20261225130904';
+import { Data, logOp } from '../data.js?v=20261225130904';
 
 const members = () => Object.entries(S.members).sort((a, b) => (a[1].name || a[0]).localeCompare(b[1].name || b[0], 'ar'));
 const presetName = perms => { const k = presetOf(perms); return k === 'custom' ? 'صلاحيات مخصصة' : PRESETS[k].name; };

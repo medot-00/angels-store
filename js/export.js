@@ -4,9 +4,9 @@
 //   • Stock sheet: a CSV with Arabic headers to open in Excel.
 // The layout of every table is documented in docs/DATA.md.
 
-import { need, today, csv, r2, can, unitCost, costAt, variantsOf, S } from './core.js?v=20261225115141';
-import { ACT, H, toast, ask, render, saveFile } from './ui.js?v=20261225115141';
-import { Data, COLLECTIONS, logOp } from './data.js?v=20261225115141';
+import { need, today, csv, r2, can, unitCost, costAt, variantsOf, S } from './core.js?v=20261225130904';
+import { ACT, H, toast, ask, render, saveFile } from './ui.js?v=20261225130904';
+import { Data, COLLECTIONS, logOp } from './data.js?v=20261225130904';
 
 const FORMAT = { app: 'angels-store', version: 1 };
 const iso = t => (t ? new Date(t).toISOString() : '');

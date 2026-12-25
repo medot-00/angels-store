@@ -1,9 +1,9 @@
 // views/costs.js — variable costs charged automatically on each sale, and logged expenses (variable / fixed).
 
 import { $, $$, I, U, ctx, esc, num, r2, today, newId, dstr, fshort, st, whoAmI, money, saleStats, bars, PAYMENT_METHODS, payName,
-  CODES, CURRENCIES, baseCur, rates, rateReady, conv, fmtCur } from '../core.js?v=20261225115141';
-import { ROUTES, AFTER, ACT, H, toast, ask, render } from '../ui.js?v=20261225115141';
-import { Data, logOp } from '../data.js?v=20261225115141';
+  CODES, CURRENCIES, baseCur, rates, rateReady, conv, fmtCur } from '../core.js?v=20261225130904';
+import { ROUTES, AFTER, ACT, H, toast, ask, render } from '../ui.js?v=20261225130904';
+import { Data, logOp } from '../data.js?v=20261225130904';
 
 // Suggested expense names and whether they are usually variable or fixed.
 const EXPENSE_KINDS = { 'إيجار': 'fixed', 'رواتب': 'fixed', 'كهرباء': 'fixed', 'إنترنت واتصالات': 'fixed', 'اشتراكات': 'fixed', 'صيانة': 'fixed', 'ضيافة': 'fixed',
