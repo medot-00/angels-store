@@ -9,9 +9,9 @@
 // Every change is also kept in rateHistory. Each sale stores the rate it used, so old invoices never change.
 
 import { S, ctx, esc, num, r2, today, newId, dstr, fshort, ftime, rates, rateReady, conv,
-  fmtCur, cashRound, canSetRate, whoAmI } from '../core.js?v=20261225110714';
-import { ACT, H, openSheet, closeSheet, toast, changed } from '../ui.js?v=20261225110714';
-import { Data, logOp } from '../data.js?v=20261225110714';
+  fmtCur, cashRound, canSetRate, whoAmI } from '../core.js?v=20261225111050';
+import { ACT, H, openSheet, closeSheet, toast, ask, changed } from '../ui.js?v=20261225111050';
+import { Data, logOp } from '../data.js?v=20261225111050';
 
 const SOURCES = [
   { name: 'Exchange Rate API', link: 'https://www.exchangerate-api.com', url: 'https://open.er-api.com/v6/latest/USD', read: j => j.result === 'success' && j.rates && j.rates.SYP },
@@ -59,7 +59,8 @@ const updatedText = () => {
   const t = S.rates.updatedAt; if (!t) return '';
   return (rateFresh() ? 'محدّث اليوم ' + ftime(t) : 'آخر تحديث ' + fshort(dstr(new Date(t))));
 };
-const sourceText = () => mode() === 'auto'
+const sourceText = () => mode() === 'sptoday' ? 'من الليرة اليوم' + (S.rates.by ? ' · ' + S.rates.by : '')
+  : mode() === 'auto'
   ? `تلقائي${S.rates.official ? ' · الرسمي ' + fmtCur(S.rates.official, 'SYP') : ''}${num(S.rates.margin) ? ' + فرق السوق ' + num(S.rates.margin) + '%' : ''}`
   : 'يدوي' + (S.rates.by ? ' · ' + S.rates.by : '');
 
@@ -91,7 +92,7 @@ function convOut(box) {
     + (cur === 'SYP' ? `<div class="muted"><span>بالليرة القديمة</span><span>${fmtCur(amt * 100, 'SYP')}</span></div>`
       : `<div class="muted"><span>بالليرة القديمة</span><span>${fmtCur(cashRound(conv(amt, 'USD', 'SYP', R), 'SYP') * 100, 'SYP')}</span></div>`);
 }
-const credit = () => mode() === 'auto' && S.rates.sourceLink ? `<p class="muted small">الأسعار من <a href="${esc(S.rates.sourceLink)}" target="_blank" rel="noopener">${esc(S.rates.source || 'Exchange Rate API')}</a></p>` : '';
+const credit = () => (mode() === 'auto' || mode() === 'sptoday') && S.rates.sourceLink ? `<p class="muted small">الأسعار من <a href="${esc(S.rates.sourceLink)}" target="_blank" rel="noopener">${esc(S.rates.source || 'Exchange Rate API')}</a></p>` : '';
 
 export function ratesCard() {
   const R = rates();
@@ -101,6 +102,7 @@ export function ratesCard() {
     : canSetRate() && pendingSuggestion() ? `<p>المقترح اليوم: <b>${fmtCur(S.rates.suggested, 'SYP')}</b></p><button class="btn" data-act="rateConfirm">اعتمد هالسعر</button>`
     : `<p class="${failed ? 'warnc' : 'muted'}">${!canSetRate() ? 'سعر الدولار مو محدد اليوم. المدير بيحطه.' : mode() === 'auto' ? (failed ? 'ما قدرنا نجيب السعر من الإنترنت. اضغط تعديل واختار يدوي.' : 'عم نجيب السعر من الإنترنت…') : 'حط سعر الدولار بالليرة لحتى تقدر تبيع وتقبض بالليرة.'}</p>`}
   ${rateReady('SYP', R) && canSetRate() && pendingSuggestion() ? `<p class="small">المقترح اليوم ${fmtCur(S.rates.suggested, 'SYP')} · <button class="link" data-act="rateConfirm">اعتمده</button></p>` : ''}
+  ${canSetRate() && ctx.mode === 'cloud' ? '<button class="btn" data-act="rateFetchSp" style="margin:8px 0">جيب السعر من الليرة اليوم</button>' : ''}
   ${converter()}${credit()}</div>`;
 }
 
@@ -111,15 +113,11 @@ function sheetHtml() {
   return `<h2>سعر الدولار</h2>
   ${rateReady('SYP', R) ? `<div class="rates one"><div><span>المعتمد هلق</span><b>${fmtCur(R.SYP, 'SYP')}</b></div></div><p class="muted small">${esc(updatedText())} · ${esc(sourceText())}</p>` : ''}
   ${canSetRate() && pendingSuggestion() ? `<div class="card"><p>المقترح من الإنترنت اليوم: <b>${fmtCur(S.rates.suggested, 'SYP')}</b> (الرسمي ${fmtCur(S.rates.official, 'SYP')}${num(S.rates.margin) ? ' + ' + num(S.rates.margin) + '%' : ''})</p><button class="btn" data-act="rateConfirm">اعتمد هالسعر</button></div>` : ''}
-  ${canSetRate() ? `<div class="sw" style="margin:12px 0"><button class="${draft.mode === 'auto' ? 'on' : ''}" data-act="rateMode" data-k="auto">تلقائي من الإنترنت</button><button class="${draft.mode === 'manual' ? 'on' : ''}" data-act="rateMode" data-k="manual">يدوي</button></div>
-  ${draft.mode === 'auto' ? `<p class="muted">السستم بيجيب سعر الدولار الرسمي كل يوم ويقترحه عليك، وإنت بتعتمده بضغطة. سعر السوق بسوريا عادةً أعلى، فحط الفرق كنسبة مرة وحدة، والسستم بيضيفها.</p>
-    <div class="form"><label>فرق السوق فوق السعر الرسمي (%)<input id="rt_margin" inputmode="decimal" value="${esc(draft.margin)}" placeholder="0"></label>
-    ${S.rates.official ? `<p>الرسمي اليوم ${fmtCur(S.rates.official, 'SYP')} ← المعتمد <b id="rt_prev">${fmtCur(preview, 'SYP')}</b></p>` : ''}
-    <p class="muted small">لتعرف سعر السوق: <a href="${MARKET_LINK}" target="_blank" rel="noopener">الليرة اليوم</a>. مثلاً إذا الرسمي 122 والسوق 157، الفرق تقريباً 29%.</p>
-    <div class="row wrap"><button class="btn" data-act="saveRateAuto">حفظ</button><button class="btn ghost" data-act="rateFetch">جيب السعر هلق</button></div></div>`
-  : `<div class="form"><label>الدولار = كم ليرة سورية (الجديدة)<input id="rt_SYP" inputmode="decimal" value="${R.SYP || ''}" placeholder="مثلاً 144"></label>
-    <p class="muted small">شوف السعر على <a href="${MARKET_LINK}" target="_blank" rel="noopener">الليرة اليوم</a>. إذا تغيّر خلال النهار غيّره هون كل مرة؛ كل فاتورة بتحفظ السعر اللي انباعت فيه، والحسابات بالدولار ما بتتأثر.</p>
-    <button class="btn big" data-act="saveRateManual">حفظ السعر</button></div>`}`
+  ${canSetRate() ? `<div class="card" style="margin:12px 0"><p>سعر السوق من <a href="${MARKET_LINK}" target="_blank" rel="noopener">الليرة اليوم</a> (سعر المبيع، بالليرة الجديدة).</p>
+    <button class="btn big" data-act="rateFetchSp">جيب السعر هلق</button>
+    <p class="muted small">السعر بيتغيّر خلال النهار؟ اكبس كل ما بدك. كل فاتورة بتحفظ السعر اللي انباعت فيه.</p></div>
+  <details><summary>أو اكتبه بإيدك</summary><div class="form"><label>الدولار = كم ليرة سورية (الجديدة)<input id="rt_SYP" inputmode="decimal" value="${R.SYP || ''}" placeholder="مثلاً 144"></label>
+    <button class="btn" data-act="saveRateManual">حفظ السعر</button></div></details>`
   : '<p class="muted small">بس المدير أو اللي عنده صلاحية بيقدر يغيّر السعر.</p>'}
   <h3>محوّل</h3>${converter()}
   ${hist.length ? `<h3>آخر الأسعار</h3><div class="hist">${hist.map(h => `<div><span>${esc(fshort(h.date))} · ${esc(ftime(h.createdAt))}<br><small class="muted">${esc(h.by || '')}${h.official ? ' · الرسمي ' + fmtCur(h.official, 'SYP') : ''}</small></span><b>${esc(fmtCur(h.SYP, 'SYP'))}</b></div>`).join('')}</div>` : ''}
@@ -136,6 +134,26 @@ function saveManual() {
     logOp('rate', `غيّر سعر الدولار يدوياً لـ ${fmtCur(SYP, 'SYP')}${old ? ' (كان ' + fmtCur(old, 'SYP') + ')' : ''}`));
   Data.commit(ops); closeSheet(); toast('انحفظ السعر');
 }
+async function fetchSp() {
+  if (!ctx.sb) { toast('هالزر بيشتغل بس أونلاين'); return; }
+  toast('عم نجيب السعر من الليرة اليوم…');
+  let res;
+  try { res = await ctx.sb.functions.invoke('sptoday-rate', { body: {} }); } catch (e) { res = { error: e }; }
+  const d = res && res.data, err = res && res.error;
+  if (err || !d || !sane(num(d.sell))) {
+    let code = d && d.error;
+    try { if (!code && err && err.context && err.context.json) code = (await err.context.json()).error; } catch (e) { /* ignore */ }
+    toast(code === 'not_configured' ? 'لسا ما انحط مفتاح الليرة اليوم بـSupabase.' : code === 'denied' ? 'ما عندك صلاحية تغيّر السعر.' : 'ما قدرنا نجيب السعر هلق. فيك تكتبه بإيدك.');
+    return;
+  }
+  const SYP = r2(num(d.sell)), old = num(S.rates.SYP);
+  if (!(await ask(`سعر المبيع بالليرة اليوم هلق: الدولار = ${fmtCur(SYP, 'SYP')}${old ? ' (المعتمد ' + fmtCur(old, 'SYP') + ')' : ''}. اعتمده؟`, 'اعتمد'))) return;
+  const now = Date.now();
+  const ops = [{ op: 'set', col: 'rates', data: { SYP, mode: 'sptoday', buy: d.buy || null, source: 'الليرة اليوم', sourceLink: 'https://sp-today.com/', updatedAt: now, by: ctx.me.name } }];
+  if (SYP !== old) ops.push({ op: 'set', col: 'rateHistory', id: newId(), data: { date: today(), createdAt: now, SYP, source: 'sp-today', by: ctx.me.name, createdBy: whoAmI() } },
+    logOp('rate', `اعتمد سعر الدولار من الليرة اليوم ${fmtCur(SYP, 'SYP')}${old ? ' (كان ' + fmtCur(old, 'SYP') + ')' : ''}`));
+  Data.commit(ops); closeSheet(); toast('انحفظ السعر');
+}
 function saveAuto() {
   const margin = r2(num(document.getElementById('rt_margin').value));
   if (margin < -50 || margin > 100) { toast('الفرق لازم يكون نسبة معقولة'); return; }
@@ -149,6 +167,7 @@ Object.assign(ACT, {
   rates: () => openRates(),
   rateMode: t => { const m = document.getElementById('rt_margin'); if (m) draft.margin = m.value; draft.mode = t.dataset.k; document.getElementById('sheetBody').innerHTML = sheetHtml(); },
   rateFetch: () => autoRate(true),
+  rateFetchSp: () => fetchSp(),
   rateConfirm: () => { if (canSetRate()) confirmRate(); else openRates(); },
   saveRateManual: () => saveManual(),
   saveRateAuto: () => saveAuto()
