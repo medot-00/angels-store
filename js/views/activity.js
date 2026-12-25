@@ -1,8 +1,8 @@
 // views/activity.js — "who did what, when": voids, returns, discounts, price and stock changes, rates, settings, staff.
 // Staff can add lines but never change or delete them (enforced by public.commit_ops in the database).
 
-import { $, I, S, U, esc, today, addDays, fdate, ftime, uniq } from '../core.js?v=20261225111050';
-import { ROUTES, AFTER, H, render } from '../ui.js?v=20261225111050';
+import { $, I, S, U, esc, today, addDays, fdate, ftime, uniq } from '../core.js?v=20261225114025';
+import { ROUTES, AFTER, H, render } from '../ui.js?v=20261225114025';
 
 const ICONS = { void: 'إلغاء', return: 'مرتجع', discount: 'خصم', product: 'قطعة', stock: 'مخزون', stocktake: 'جرد', rate: 'سعر صرف',
   settings: 'إعدادات', member: 'موظفين', export: 'تصدير', expense: 'مصروف' };

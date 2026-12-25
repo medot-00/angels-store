@@ -5,11 +5,11 @@
 // Reading uses the phone's built-in BarcodeDetector where it has one (Android Chrome),
 // otherwise zxing-cpp compiled to WebAssembly (vendor/barcode-detector), which works on iPhone too.
 
-import { $, I, U, need, digits, cleanCode, esc, findBarcode, can } from './core.js?v=20261225111050';
-import { ACT, H, openSheet, closeSheet, SHEET, toast, editing } from './ui.js?v=20261225111050';
-import { addToCart, openSold } from './views/sell.js?v=20261225111050';
-import { openProduct, openProductForm } from './views/items.js?v=20261225111050';
-import { countScan } from './views/count.js?v=20261225111050';
+import { $, I, U, need, digits, cleanCode, esc, findBarcode, can } from './core.js?v=20261225114025';
+import { ACT, H, openSheet, closeSheet, SHEET, toast, editing } from './ui.js?v=20261225114025';
+import { addToCart, openSold } from './views/sell.js?v=20261225114025';
+import { openProduct, openProductForm } from './views/items.js?v=20261225114025';
+import { countScan } from './views/count.js?v=20261225114025';
 
 const FORMATS = ['qr_code', 'code_128', 'data_matrix', 'ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_39'];
 const SC = { mode: 'look', cb: null, stream: null, timer: 0, last: '', lastT: 0, audio: null, token: 0 };

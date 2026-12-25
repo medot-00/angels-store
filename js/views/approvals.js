@@ -6,9 +6,9 @@
 // The database decides who may ask and who may answer (public.commit_ops), and writes every request and
 // decision to the activity log itself. For void and return, the manager who approves carries out the change.
 
-import { $, I, S, U, ctx, esc, r2, today, newId, fshort, ftime, st, can, isOwner, whoAmI, money, num, payName } from '../core.js?v=20261225111050';
-import { ACT, openSheet, closeSheet, toast, ask, render, refreshSheet, SHEET } from '../ui.js?v=20261225111050';
-import { Data } from '../data.js?v=20261225111050';
+import { $, I, S, U, ctx, esc, r2, today, newId, fshort, ftime, st, can, isOwner, whoAmI, money, num, payName } from '../core.js?v=20261225114025';
+import { ACT, openSheet, closeSheet, toast, ask, render, refreshSheet, SHEET } from '../ui.js?v=20261225114025';
+import { Data } from '../data.js?v=20261225114025';
 
 const KIND = { void: 'إلغاء فاتورة', return: 'مرتجع', discount: 'خصم أكبر من المسموح' };
 export const canDecide = kind => kind === 'void' ? can('void') : kind === 'return' ? can('returns') : can('void');
@@ -82,7 +82,7 @@ async function decide(id, yes) {
     toast('وافقت على الخصم'); refreshSheet(); render(); return;
   }
   // void / return: the manager does it now, from the original invoice
-  const sales = await import('./sales.js?v=20261225111050');
+  const sales = await import('./sales.js?v=20261225114025');
   closeSheet();
   if (a.kind === 'void') sales.voidSale(a.saleId, id);
   else sales.startReturn(a.saleId, id, a.lines);

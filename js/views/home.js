@@ -1,11 +1,11 @@
 // views/home.js — today at a glance, quick actions, last 7 days, stock alerts; and the "more" menu.
 
 import { I, S, ctx, esc, r2, today, addDays, fdate, fweekday, can, money, saleStats, salesIn, inventoryStats,
-  totalQty, sizesOf, variantsOf, CODES, fmtCur } from '../core.js?v=20261225111050';
-import { ROUTES } from '../ui.js?v=20261225111050';
-import { isOwner } from '../core.js?v=20261225111050';
-import { ratesCard } from './rates.js?v=20261225111050';
-import { approvalsBanner } from './approvals.js?v=20261225111050';
+  totalQty, sizesOf, variantsOf, CODES, fmtCur } from '../core.js?v=20261225114025';
+import { ROUTES } from '../ui.js?v=20261225114025';
+import { isOwner } from '../core.js?v=20261225114025';
+import { ratesCard } from './rates.js?v=20261225114025';
+import { approvalsBanner } from './approvals.js?v=20261225114025';
 
 ROUTES.home = () => {
   const t = today(), R = saleStats(salesIn(t, t)), inv = inventoryStats(), empty = !Object.keys(S.products).length;

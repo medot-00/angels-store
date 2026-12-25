@@ -1,10 +1,10 @@
 // views/reports.js — profit & loss for any period, best sellers, slow movers, breakdowns, stock value.
 
 import { $, U, esc, today, addDays, dstr, fshort, ftime, csv, S, can, money, saleStats, inventoryStats, totalQty, unitCost, bars, payName,
-  CODES, CURRENCIES, baseCur, fmtCur, r2, altLine, costAt } from '../core.js?v=20261225111050';
-import { cashBox } from './sales.js?v=20261225111050';
-import { ROUTES, AFTER, ACT, H, render, saveFile } from '../ui.js?v=20261225111050';
-import { Data } from '../data.js?v=20261225111050';
+  CODES, CURRENCIES, baseCur, fmtCur, r2, altLine, costAt } from '../core.js?v=20261225114025';
+import { cashBox } from './sales.js?v=20261225114025';
+import { ROUTES, AFTER, ACT, H, render, saveFile } from '../ui.js?v=20261225114025';
+import { Data } from '../data.js?v=20261225114025';
 
 const PERIODS = [['today', 'اليوم'], ['yesterday', 'أمس'], ['week', 'هالأسبوع'], ['month', 'هالشهر'], ['lastMonth', 'الشهر الماضي'], ['year', 'هالسنة'], ['custom', 'فترة مخصصة']];
 export function periodRange(p) {

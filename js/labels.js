@@ -3,9 +3,9 @@
 // Option: a linear Code 128 barcode (JsBarcode), for an old laser scanner. Both hold the same digits,
 // so old and new labels of the same piece scan the same. The PDF is built with jsPDF.
 
-import { $, $$, I, S, U, IN_CLAUDE, need, esc, int, today, uniq, st, money, P, variantsOf, totalQty } from './core.js?v=20261225111050';
-import { ACT, H, openSheet, toast, saveFile } from './ui.js?v=20261225111050';
-import { Data } from './data.js?v=20261225111050';
+import { $, $$, I, S, U, IN_CLAUDE, need, esc, int, today, uniq, st, money, P, variantsOf, totalQty } from './core.js?v=20261225114025';
+import { ACT, H, openSheet, toast, saveFile } from './ui.js?v=20261225114025';
+import { Data } from './data.js?v=20261225114025';
 
 export const LABEL_SIZES = {
   '40x30': { w: 40, h: 30, title: 'ملصق 40×30 مم (طابعة ملصقات)' },

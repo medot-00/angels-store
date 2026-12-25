@@ -3,9 +3,9 @@
 // {login} is "username@staff.angels.invalid" (see STAFF_DOMAIN in core.js); the owner makes it with public.create_staff_login.
 // The same switches are enforced by the database (supabase/migrations: RLS and public.commit_ops).
 
-import { $, $$, I, S, ctx, esc, uniq, isOwner, PERMS, PRESETS, presetOf, fshort, dstr, loginEmail, loginName, USERNAME_RE, STAFF_DOMAIN } from '../core.js?v=20261225111050';
-import { ACT, openSheet, closeSheet, toast, ask, render, route } from '../ui.js?v=20261225111050';
-import { Data, logOp } from '../data.js?v=20261225111050';
+import { $, $$, I, S, ctx, esc, uniq, isOwner, PERMS, PRESETS, presetOf, fshort, dstr, loginEmail, loginName, USERNAME_RE, STAFF_DOMAIN } from '../core.js?v=20261225114025';
+import { ACT, openSheet, closeSheet, toast, ask, render, route } from '../ui.js?v=20261225114025';
+import { Data, logOp } from '../data.js?v=20261225114025';
 
 const members = () => Object.entries(S.members).sort((a, b) => (a[1].name || a[0]).localeCompare(b[1].name || b[0], 'ar'));
 const presetName = perms => { const k = presetOf(perms); return k === 'custom' ? 'صلاحيات مخصصة' : PRESETS[k].name; };
@@ -22,7 +22,7 @@ export function staffCard() {
   <div class="acts"><button class="btn" data-act="newMember">${I.plus}إضافة موظف</button></div></div>`;
 }
 
-let M = null;   // the member being edited: { email, isNew, name, perms, active }
+let M = null, saving = false;   // saving: ignores a second tap on Save while the first is still running   // the member being edited: { email, isNew, name, perms, active }
 function memberHtml() {
   const preset = presetOf(M.perms);
   const group = (g, title) => `<h3>${title}</h3><div class="permgrid">${PERMS.filter(p => p[1] === g).map(([k, , label]) =>
@@ -57,6 +57,12 @@ Object.assign(ACT, {
     $('#sheetBody').innerHTML = memberHtml(); keep.forEach(([id, v]) => { if ($('#' + id)) $('#' + id).value = v; });
   },
   saveMember: async () => {
+    if (saving) return;
+    saving = true;
+    try { await saveMemberNow(); } finally { saving = false; }
+  },
+});
+async function saveMemberNow() {
     readPerms();
     const user = M.isNew ? $('#mb_email').value.trim().toLowerCase() : '', name = $('#mb_name').value.trim();
     if (M.isNew && !USERNAME_RE.test(user)) { toast('اسم المستخدم: 3 لـ 20 حرف، أحرف إنكليزية صغيرة وأرقام بس'); return; }
@@ -67,7 +73,7 @@ Object.assign(ACT, {
       if (p.length < 8) { toast('كلمة السر لازم تكون 8 أحرف أو أكتر'); return; }
       if (p !== $('#mb_pass2').value) { toast('كلمتين السر مو متل بعض'); return; }
       const { error } = await ctx.sb.rpc('create_staff_login', { username: user, password: p });
-      if (error) { toast(/username_taken/.test(error.message) ? 'هالاسم مستعمل، اختار غيره' : 'ما انعمل الحساب: ' + error.message); return; }
+      if (error) { toast(/username_taken|duplicate key/.test(error.message) ? 'هالاسم مستعمل، اختار غيره' : 'ما انعمل الحساب: ' + error.message); return; }
     }
     const active = M.isNew ? true : $('#mb_active').checked, old = S.members[email];
     const data = { email, username: loginName(email), name: name || loginName(email), perms: M.perms, active,
@@ -75,7 +81,8 @@ Object.assign(ACT, {
     Data.commit([{ op: 'set', col: 'members', id: email, data },
       logOp('member', `${M.isNew ? 'ضاف الموظف' : 'عدّل صلاحيات'} ${data.name}: ${presetName(M.perms)}${active ? '' : ' (موقوف)'}`, email)]);
     closeSheet(); toast('انحفظ'); render();
-  },
+}
+Object.assign(ACT, {
   deleteMember: async () => {
     if (!(await ask(`حذف ${M.name || M.email}؟ ما رح يقدر يفوت عالسستم. فواتيره القديمة بتضل.`, 'حذف', true))) return;
     const ok = await Data.commit([{ op: 'del', col: 'members', id: M.email }, logOp('member', `حذف الموظف ${M.name || M.email}`, M.email)]);
