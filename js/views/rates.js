@@ -9,9 +9,9 @@
 // Every change is also kept in rateHistory. Each sale stores the rate it used, so old invoices never change.
 
 import { S, ctx, esc, num, r2, today, newId, dstr, fshort, ftime, rates, rateReady, conv,
-  fmtCur, cashRound, canSetRate, whoAmI } from '../core.js?v=20261225110020';
-import { ACT, H, openSheet, closeSheet, toast, changed } from '../ui.js?v=20261225110020';
-import { Data, logOp } from '../data.js?v=20261225110020';
+  fmtCur, cashRound, canSetRate, whoAmI } from '../core.js?v=20261225110714';
+import { ACT, H, openSheet, closeSheet, toast, changed } from '../ui.js?v=20261225110714';
+import { Data, logOp } from '../data.js?v=20261225110714';
 
 const SOURCES = [
   { name: 'Exchange Rate API', link: 'https://www.exchangerate-api.com', url: 'https://open.er-api.com/v6/latest/USD', read: j => j.result === 'success' && j.rates && j.rates.SYP },
@@ -117,7 +117,8 @@ function sheetHtml() {
     ${S.rates.official ? `<p>الرسمي اليوم ${fmtCur(S.rates.official, 'SYP')} ← المعتمد <b id="rt_prev">${fmtCur(preview, 'SYP')}</b></p>` : ''}
     <p class="muted small">لتعرف سعر السوق: <a href="${MARKET_LINK}" target="_blank" rel="noopener">الليرة اليوم</a>. مثلاً إذا الرسمي 122 والسوق 157، الفرق تقريباً 29%.</p>
     <div class="row wrap"><button class="btn" data-act="saveRateAuto">حفظ</button><button class="btn ghost" data-act="rateFetch">جيب السعر هلق</button></div></div>`
-  : `<div class="form"><label>الدولار = كم ليرة سورية (الجديدة)<input id="rt_SYP" inputmode="decimal" value="${R.SYP || ''}" placeholder="مثلاً 157"></label>
+  : `<div class="form"><label>الدولار = كم ليرة سورية (الجديدة)<input id="rt_SYP" inputmode="decimal" value="${R.SYP || ''}" placeholder="مثلاً 144"></label>
+    <p class="muted small">شوف السعر على <a href="${MARKET_LINK}" target="_blank" rel="noopener">الليرة اليوم</a>. إذا تغيّر خلال النهار غيّره هون كل مرة؛ كل فاتورة بتحفظ السعر اللي انباعت فيه، والحسابات بالدولار ما بتتأثر.</p>
     <button class="btn big" data-act="saveRateManual">حفظ السعر</button></div>`}`
   : '<p class="muted small">بس المدير أو اللي عنده صلاحية بيقدر يغيّر السعر.</p>'}
   <h3>محوّل</h3>${converter()}
