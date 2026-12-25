@@ -1,27 +1,27 @@
 // app.js — starts the app: picks local or cloud (Supabase) storage, signs in, listens for live data, wires events.
 
-import { $, S, U, ctx, CFG, IN_CLAUDE, need, dstr, can, isOwner, whoAmI } from './core.js?v=20261225131153';
-import { ROUTES, ACT, H, SHEET, note, route, changed, closeSheet, setTheme, isDark, themeIcon, syncChip } from './ui.js?v=20261225131153';
-import { Data, COLLECTIONS, TABLE } from './data.js?v=20261225131153';
-import { showLogin, showBlocked, showSetPassword } from './views/settings.js?v=20261225131153';
-import { autoRate } from './views/rates.js?v=20261225131153';
+import { $, S, U, ctx, CFG, IN_CLAUDE, need, dstr, can, isOwner, whoAmI } from './core.js?v=20261225132132';
+import { ROUTES, ACT, H, SHEET, note, route, changed, closeSheet, setTheme, isDark, themeIcon, syncChip } from './ui.js?v=20261225132132';
+import { Data, COLLECTIONS, TABLE } from './data.js?v=20261225132132';
+import { showLogin, showBlocked, showSetPassword } from './views/settings.js?v=20261225132132';
+import { autoRate } from './views/rates.js?v=20261225132132';
 // Each of these registers its screens and buttons when imported.
-import './views/home.js?v=20261225131153';
-import './views/items.js?v=20261225131153';
-import './views/sell.js?v=20261225131153';
-import './views/sales.js?v=20261225131153';
-import './views/costs.js?v=20261225131153';
-import './views/reports.js?v=20261225131153';
-import './views/count.js?v=20261225131153';
-import './views/settings.js?v=20261225131153';
-import './views/rates.js?v=20261225131153';
-import './views/staff.js?v=20261225131153';
-import './views/activity.js?v=20261225131153';
-import './views/approvals.js?v=20261225131153';
-import './labels.js?v=20261225131153';
-import './scanner.js?v=20261225131153';
-import './export.js?v=20261225131153';
-import './pwtoggle.js?v=20261225131153';
+import './views/home.js?v=20261225132132';
+import './views/items.js?v=20261225132132';
+import './views/sell.js?v=20261225132132';
+import './views/sales.js?v=20261225132132';
+import './views/costs.js?v=20261225132132';
+import './views/reports.js?v=20261225132132';
+import './views/count.js?v=20261225132132';
+import './views/settings.js?v=20261225132132';
+import './views/rates.js?v=20261225132132';
+import './views/staff.js?v=20261225132132';
+import './views/activity.js?v=20261225132132';
+import './views/approvals.js?v=20261225132132';
+import './labels.js?v=20261225132132';
+import './scanner.js?v=20261225132132';
+import './export.js?v=20261225132132';
+import './pwtoggle.js?v=20261225132132';
 
 let channel = null;
 

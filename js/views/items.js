@@ -1,11 +1,11 @@
 // views/items.js — the pieces: list, piece card (sizes × colours), add/edit form, receiving stock.
 
-import { $, $$, I, S, U, ctx, esc, num, int, r2, today, newId, uniq, digits, fshort, ftime, dstr, st, can, whoAmI, money, P, variantsOf, totalQty, totalSold, unitCost, ordered, sizesOf, colorsOf, findBarcode, newBarcode, genUsed, inventoryStats, altLine, CODES, CURRENCIES, baseCur, rates, rateReady, conv, cashRound, fmtCur } from '../core.js?v=20261225131153';
-import { ROUTES, ACT, H, SHEET, openSheet, closeSheet, refreshSheet, toast, ask, render } from '../ui.js?v=20261225131153';
-import { Data, logOp } from '../data.js?v=20261225131153';
-import { openLabels } from '../labels.js?v=20261225131153';
-import { openScanner } from '../scanner.js?v=20261225131153';
-import { openSold, undoQuick } from './sell.js?v=20261225131153';
+import { $, $$, I, S, U, ctx, esc, num, int, r2, today, newId, uniq, digits, fshort, ftime, dstr, st, can, whoAmI, money, P, variantsOf, totalQty, totalSold, unitCost, ordered, sizesOf, colorsOf, findBarcode, newBarcode, genUsed, inventoryStats, altLine, CODES, CURRENCIES, baseCur, rates, rateReady, conv, cashRound, fmtCur } from '../core.js?v=20261225132132';
+import { ROUTES, ACT, H, SHEET, openSheet, closeSheet, refreshSheet, toast, ask, render } from '../ui.js?v=20261225132132';
+import { Data, logOp } from '../data.js?v=20261225132132';
+import { openLabels } from '../labels.js?v=20261225132132';
+import { openScanner } from '../scanner.js?v=20261225132132';
+import { openSold, undoQuick } from './sell.js?v=20261225132132';
 // Shown next to every price typed in: the day's rate the lira figure uses.
 const rateNote = () => rateReady('SYP') ? ` · على سعر اليوم ${fmtCur(rates().SYP, 'SYP')}` : ' · سعر الدولار مو محدد اليوم';
 
@@ -181,7 +181,7 @@ async function saveProduct() {
   const data = {
     name, category: F.p.category.trim(), price: priceBase, minQty: int(F.p.minQty), note: (F.p.note || '').trim(), variants,
     // labels show the price, so a new price (or new sizes/colours) means new labels
-    labelsPrinted: cur ? !!cur.labelsPrinted && +cur.price === priceBase && !Object.keys(variants).some(b => !cur.variants[b]) : false,
+    labelsPrinted: cur ? (cur.labelsPrinted || false) && +cur.price === priceBase && !Object.keys(variants).some(b => !cur.variants[b]) : false,
     createdAt: cur ? cur.createdAt || Date.now() : Date.now(), updatedAt: Date.now()
   };
   const ops = [{ op: 'set', col: 'products', id, data }];

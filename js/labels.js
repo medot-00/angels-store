@@ -3,9 +3,9 @@
 // Option: a linear Code 128 barcode (JsBarcode), for an old laser scanner. Both hold the same digits,
 // so old and new labels of the same piece scan the same. The PDF is built with jsPDF.
 
-import { $, $$, I, S, U, IN_CLAUDE, need, esc, int, today, uniq, st, money, P, variantsOf, totalQty, rates, rateReady, conv, cashRound, fmtCur, baseCur } from './core.js?v=20261225131153';
-import { ACT, H, openSheet, toast, saveFile } from './ui.js?v=20261225131153';
-import { Data } from './data.js?v=20261225131153';
+import { $, $$, I, S, U, IN_CLAUDE, need, esc, int, today, uniq, st, money, P, variantsOf, totalQty, rates, rateReady, conv, cashRound, fmtCur, baseCur } from './core.js?v=20261225132132';
+import { ACT, H, openSheet, toast, saveFile } from './ui.js?v=20261225132132';
+import { Data } from './data.js?v=20261225132132';
 
 export const LABEL_SIZES = {
   '40x30': { w: 40, h: 30, title: 'ملصق 40×30 مم (طابعة ملصقات)' },
@@ -146,9 +146,20 @@ export async function makePdf() {
   }
   return doc;
 }
+// Each printed piece remembers the dollar rate its lira label was printed at, so the home page can
+// warn when the rate has moved far enough that the labels no longer match the till.
 function markPrinted() {
-  const ids = uniq(LB.list.filter(x => x.copies > 0).map(x => x.id)).filter(id => P(id) && !P(id).labelsPrinted);
-  if (ids.length) Data.commit(ids.map(id => ({ op: 'merge', col: 'products', id, data: { labelsPrinted: true } })));
+  const ids = uniq(LB.list.filter(x => x.copies > 0).map(x => x.id)).filter(id => P(id));
+  const mark = { rate: rates().SYP, at: Date.now() };
+  if (ids.length) Data.commit(ids.map(id => ({ op: 'merge', col: 'products', id, data: { labelsPrinted: mark } })));
+}
+export const STALE_PCT = 5;   // reprint when the rate moved more than this since the labels were printed
+export function staleLabels() {
+  const now = rates().SYP; if (!(now > 0)) return [];
+  return Object.entries(S.products).filter(([, p]) => {
+    const r = p.labelsPrinted && +p.labelsPrinted.rate;
+    return r > 0 && totalQty(p) > 0 && Math.abs(now - r) / r * 100 > STALE_PCT;
+  });
 }
 
 Object.assign(ACT, {
@@ -164,6 +175,10 @@ Object.assign(ACT, {
     openSheet(`<h2>طباعة باركود</h2><p class="muted">اختار القطع. المختارة تلقائياً هي اللي ما انطبعلها ملصق لسا.</p>
       <div class="hist">${list.map(([id, p]) => `<div><label class="row" style="color:var(--ink);font-size:16px"><input type="checkbox" class="lp" value="${esc(id)}" ${!p.labelsPrinted && totalQty(p) > 0 ? 'checked' : ''} style="width:22px;min-height:22px"> ${esc(p.name)}</label><small class="muted">${totalQty(p)} قطعة${p.labelsPrinted ? '' : ' · بدون ملصق'}</small></div>`).join('')}</div>
       <div class="acts sticky"><button class="btn big" data-act="labelsNext">التالي</button></div>`, 'labelsPick');
+  },
+  labelsStale: () => {
+    const list = staleLabels(); if (!list.length) { toast('كل الملصقات على سعر قريب من سعر اليوم'); return; }
+    openLabels(list.flatMap(([id, p]) => variantsOf(p).filter(v => v.qty > 0).map(v => ({ id, barcode: v.barcode, copies: +v.qty || 0 }))));
   },
   labelsNext: () => {
     const ids = $$('.lp:checked').map(i => i.value); if (!ids.length) { toast('اختار قطعة وحدة عالأقل'); return; }

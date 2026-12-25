@@ -1,11 +1,12 @@
 // views/home.js — today at a glance, quick actions, last 7 days, stock alerts; and the "more" menu.
 
 import { I, S, ctx, esc, r2, today, addDays, fdate, fweekday, can, money, saleStats, salesIn, inventoryStats,
-  totalQty, sizesOf, variantsOf, CODES, fmtCur } from '../core.js?v=20261225131153';
-import { ROUTES } from '../ui.js?v=20261225131153';
-import { isOwner } from '../core.js?v=20261225131153';
-import { ratesCard } from './rates.js?v=20261225131153';
-import { approvalsBanner } from './approvals.js?v=20261225131153';
+  totalQty, sizesOf, variantsOf, CODES, fmtCur } from '../core.js?v=20261225132132';
+import { ROUTES } from '../ui.js?v=20261225132132';
+import { isOwner } from '../core.js?v=20261225132132';
+import { staleLabels, STALE_PCT } from '../labels.js?v=20261225132132';
+import { ratesCard } from './rates.js?v=20261225132132';
+import { approvalsBanner } from './approvals.js?v=20261225132132';
 
 ROUTES.home = () => {
   const t = today(), R = saleStats(salesIn(t, t)), inv = inventoryStats(), empty = !Object.keys(S.products).length;
@@ -36,10 +37,18 @@ ROUTES.home = () => {
   <section class="band two">
     ${ratesCard()}
     <div class="card"><h2>مبيعات آخر 7 أيام</h2><div class="week">${days.map(([d, v]) => `<div class="d ${d === t ? 't' : ''}"><span>${v ? esc(r2(v).toLocaleString('en-US', { maximumFractionDigits: 0 })) : ''}</span><div class="cw"><div class="col" style="height:${max ? Math.max(2, v / max * 100) : 2}%"></div></div><span>${esc(fweekday(d))}</span></div>`).join('')}</div></div>
-    ${pending()}
+    ${pending()}${staleCard()}
     <div class="card"><h2>تنبيهات المخزون</h2>${low.length ? `<div class="alist">${low.map(([id, p, q]) => { const g = goneSizes(p); return `<button class="arow" data-act="openProd" data-id="${esc(id)}"><span><b>${esc(p.name)}</b>${g.length && q > 0 ? `<br><small class="muted">خلص مقاس ${esc(g.join('، '))}</small>` : ''}</span>${q <= 0 ? '<span class="badge b-bad">نفدت</span>' : `<span class="badge b-warn">باقي ${q}</span>`}</button>`; }).join('')}</div>` : '<p class="muted">كل القطع متوفرة بكميات كافية.</p>'}</div>
   </section>`;
 };
+
+// Labels printed at a dollar rate that has since moved more than STALE_PCT: their lira price is out of date.
+function staleCard() {
+  if (!can('labels')) return '';
+  const list = staleLabels(); if (!list.length) return '';
+  const pcs = list.reduce((a, [, p]) => a + totalQty(p), 0), old = +list[0][1].labelsPrinted.rate;
+  return `<div class="card"><h2>ملصقات عليها سعر قديم</h2><p>${list.length} موديل (${pcs} قطعة) انطبع ملصقها على سعر دولار تغيّر أكتر من ${STALE_PCT}%، متل ${esc(fmtCur(old, 'SYP'))} وهلق ${esc(fmtCur(S.rates.SYP, 'SYP'))}. الصندوق بيقبض عالسعر الجديد.</p><button class="btn" data-act="labelsStale">اطبع ملصقاتها من جديد</button></div>`;
+}
 
 // Pieces an employee registered that still wait for management: a shop price, or a purchase cost.
 function pending() {
