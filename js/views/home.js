@@ -1,12 +1,12 @@
 // views/home.js — today at a glance, quick actions, last 7 days, stock alerts; and the "more" menu.
 
 import { I, S, ctx, esc, r2, today, addDays, fdate, fweekday, can, money, saleStats, salesIn, inventoryStats,
-  totalQty, sizesOf, variantsOf, CODES, fmtCur } from '../core.js?v=20261225132132';
-import { ROUTES } from '../ui.js?v=20261225132132';
-import { isOwner } from '../core.js?v=20261225132132';
-import { staleLabels, STALE_PCT } from '../labels.js?v=20261225132132';
-import { ratesCard } from './rates.js?v=20261225132132';
-import { approvalsBanner } from './approvals.js?v=20261225132132';
+  totalQty, sizesOf, variantsOf, CODES, fmtCur } from '../core.js?v=20261225132336';
+import { ROUTES } from '../ui.js?v=20261225132336';
+import { isOwner } from '../core.js?v=20261225132336';
+import { staleLabels, STALE_PCT } from '../labels.js?v=20261225132336';
+import { ratesCard } from './rates.js?v=20261225132336';
+import { approvalsBanner } from './approvals.js?v=20261225132336';
 
 ROUTES.home = () => {
   const t = today(), R = saleStats(salesIn(t, t)), inv = inventoryStats(), empty = !Object.keys(S.products).length;
@@ -47,7 +47,7 @@ function staleCard() {
   if (!can('labels')) return '';
   const list = staleLabels(); if (!list.length) return '';
   const pcs = list.reduce((a, [, p]) => a + totalQty(p), 0), old = +list[0][1].labelsPrinted.rate;
-  return `<div class="card"><h2>ملصقات عليها سعر قديم</h2><p>${list.length} موديل (${pcs} قطعة) انطبع ملصقها على سعر دولار تغيّر أكتر من ${STALE_PCT}%، متل ${esc(fmtCur(old, 'SYP'))} وهلق ${esc(fmtCur(S.rates.SYP, 'SYP'))}. الصندوق بيقبض عالسعر الجديد.</p><button class="btn" data-act="labelsStale">اطبع ملصقاتها من جديد</button></div>`;
+  return `<div class="card"><h2>ملصقات عليها سعر قديم</h2><p>${list.length} موديل (${pcs} قطعة) انطبع ملصقها على سعر دولار ${esc(fmtCur(old, 'SYP'))}، وهلق صار ${esc(fmtCur(S.rates.SYP, 'SYP'))} (تغيّر أكتر من ${STALE_PCT}%). الصندوق بيقبض عالسعر الجديد، فالملصق ما عاد مطابق.</p><button class="btn" data-act="labelsStale">اطبع ملصقاتها من جديد</button></div>`;
 }
 
 // Pieces an employee registered that still wait for management: a shop price, or a purchase cost.
