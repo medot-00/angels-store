@@ -9,16 +9,17 @@
 // Every change is also kept in rateHistory. Each sale stores the rate it used, so old invoices never change.
 
 import { S, ctx, esc, num, r2, today, newId, dstr, fshort, ftime, rates, rateReady, conv,
-  fmtCur, cashRound, canSetRate, whoAmI } from '../core.js?v=20261225114524';
-import { ACT, H, openSheet, closeSheet, toast, ask, changed } from '../ui.js?v=20261225114524';
-import { Data, logOp } from '../data.js?v=20261225114524';
+  fmtCur, cashRound, canSetRate, whoAmI } from '../core.js?v=20261225115141';
+import { ACT, H, openSheet, closeSheet, toast, ask, changed } from '../ui.js?v=20261225115141';
+import { Data, logOp } from '../data.js?v=20261225115141';
 
 const SOURCES = [
   { name: 'Exchange Rate API', link: 'https://www.exchangerate-api.com', url: 'https://open.er-api.com/v6/latest/USD', read: j => j.result === 'success' && j.rates && j.rates.SYP },
   { name: 'Frankfurter', link: 'https://frankfurter.dev', url: 'https://api.frankfurter.dev/v2/rate/USD/SYP', read: j => j.rate }
 ];
 const MARKET_LINK = 'https://sp-today.com/';   // where people in Syria check the street (market) rate
-const mode = () => S.rates.mode || 'auto';
+// Online, the rate comes only from sp-today (market rate) or by hand: never the official rate.
+const mode = () => S.rates.mode === 'auto' && ctx.mode === 'cloud' ? 'sptoday' : S.rates.mode || (ctx.mode === 'cloud' ? 'sptoday' : 'auto');
 export const rateFresh = () => { const t = S.rates.updatedAt; return !!t && dstr(new Date(t)) === today(); };
 const sane = v => v > 20 && v < 1000;   // new pounds: roughly 100–200 per dollar
 
@@ -41,7 +42,7 @@ const withMargin = (official, margin) => Math.round(official * (1 + (num(margin)
 // until that person confirms it.
 let busy = false, failed = false;
 export async function autoRate(force) {
-  if (busy || mode() !== 'auto') return;
+  if (busy || ctx.mode === 'cloud' || mode() !== 'auto') return;
   if (!canSetRate()) return;
   if (!force && S.rates.suggestedAt && Date.now() - S.rates.suggestedAt < 6 * 3600e3) return;
   busy = true;

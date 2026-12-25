@@ -76,8 +76,8 @@ It is written for the store owner and for anyone reviewing the project.
   moving to another accounting program. See `docs/DATA.md`.
 
 ## Testing
-`supabase/tests/role_test.sql` creates test accounts (owner, manager, seller), runs about 60 checks, then rolls
-everything back. Results on 24 Dec 2026, all as expected:
+`supabase/tests/role_test.sql` creates test accounts (owner, manager, seller), runs 68 checks, then rolls
+everything back. Last run on 25 Dec 2026, all as expected:
 
 | Check | Result |
 |---|---|
@@ -97,6 +97,10 @@ everything back. Results on 24 Dec 2026, all as expected:
 | Manager creates a login | refused |
 | Owner changes a seller's password | new password works |
 | Switched-off account signs in / sells | no access / refused |
+| Seller changes the exchange rate or its history | refused |
+| Seller / manager may use the sp-today rate button | no / yes |
+| A sale keeps the rate it was sold at | yes (144 saved on the invoice) |
+| Seller changes the rate on a saved invoice | refused |
 | Not signed in: read or write anything | refused |
 
 The Supabase security advisor reports no problems beyond the expected notes that signed-in users can call

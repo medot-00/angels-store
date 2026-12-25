@@ -219,7 +219,10 @@ export function saleStats(list) {
   const cash = (cur, k, v) => { const c = R.cash[cur] = R.cash[cur] || { in: 0, out: 0 }; c[k] += +v || 0; };
   for (const x of list) {
     if (x.voided) continue;
-    const sg = x.type === 'return' ? -1 : 1, f = x.subtotal ? x.total / x.subtotal : 1;
+    // f spreads the invoice discount over its lines; worked out from the lines themselves so a return
+    // (whose lines keep the shop price) lands on exactly what was refunded.
+    const lines = (x.items || []).reduce((a, i) => a + (+i.price || 0) * (+i.qty || 0), 0);
+    const sg = x.type === 'return' ? -1 : 1, f = lines > 0 ? x.total / lines : 1;
     if (sg > 0) {
       R.gross += x.total; R.count++; R.variable += x.variableCost || 0;
       // invoice discount + pieces sold under their shop price (bargaining)
