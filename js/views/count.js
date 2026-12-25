@@ -1,8 +1,8 @@
 // views/count.js — stocktake: count what is really on the shelves, compare, then correct the stock.
 
-import { $, I, S, U, ctx, esc, int, today, newId, fdate, st, can, whoAmI, money, variantsOf, unitCost, findBarcode } from '../core.js?v=20261225114025';
-import { ROUTES, ACT, H, toast, ask, render, changed } from '../ui.js?v=20261225114025';
-import { Data, logOp } from '../data.js?v=20261225114025';
+import { $, I, S, U, ctx, esc, int, today, newId, fdate, st, can, whoAmI, money, variantsOf, unitCost, findBarcode } from '../core.js?v=20261225114524';
+import { ROUTES, ACT, H, toast, ask, render, changed } from '../ui.js?v=20261225114524';
+import { Data, logOp } from '../data.js?v=20261225114524';
 
 const KEY = 'angels-count';   // the count in progress is kept on this device until it is approved
 try { const c = JSON.parse(localStorage.getItem(KEY) || 'null'); if (c) U.count = c; } catch (e) { /* none */ }

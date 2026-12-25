@@ -1,7 +1,7 @@
 // ui.js — screen plumbing: router, bottom sheet, dialogs, toast, theme, file download.
 // Each screen module registers itself in ROUTES / AFTER / ACT / H.
 
-import { $, $$, I, U, ctx, st, can, isOwner, esc, IN_CLAUDE } from './core.js?v=20261225114025';
+import { $, $$, I, U, ctx, st, can, isOwner, esc, IN_CLAUDE } from './core.js?v=20261225114524';
 
 export const ROUTES = {};   // route name -> () => html
 export const AFTER = {};    // route name -> async fn run after the html is on screen
